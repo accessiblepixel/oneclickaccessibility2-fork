@@ -1,3 +1,10 @@
+/*! pojo-accessibility modified by jcx to include OpenDyslexic font - v2.1.0 - 2023-08-21 */
+
+@font-face {
+  font-family: "OpenDyslexic";
+src: url('../fonts/OpenDyslexic-Regular.woff2') format('woff2');
+}
+
 #pojo-a11y-toolbar {
   position: fixed;
   font-size: 16px !important;
@@ -1427,7 +1434,7 @@ body.pojo-a11y-links-underline a * {
 }
 body.pojo-a11y-readable-font,
 body.pojo-a11y-readable-font *:not(i):not(span) {
-  font-family: Verdana, Arial, Helvetica, sans-serif !important;
+  font-family: "OpenDyslexic", Verdana, Arial, Helvetica, sans-serif !important;
 }
 .pojo-skip-link {
   position: absolute;
