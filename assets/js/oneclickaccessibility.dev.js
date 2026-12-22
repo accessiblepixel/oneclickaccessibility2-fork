@@ -80,6 +80,7 @@
 			});
 			$self.bindOutsideClick();
 			$self.bindEscapeKey();
+			$self.bindTapTarget();
 			$self.bindToolbarButtons();
 		},
 
@@ -304,6 +305,22 @@
 					self.cache.$btnToolbarToggle.has(event.target).length === 0 ) {
 						self.closeToolbar();
 				}
+			});
+		},
+
+		bindTapTarget: function() {
+			var self = this;
+
+			// On mobile the tap-target overlay covers the viewport while the
+			// toolbar is open (pointer-events: auto). Bind `touchstart` so a
+			// "smeary tap" -- one the browser would otherwise treat as a scroll
+			// gesture and never fire a `click` for -- still closes the toolbar
+			// immediately on finger-down. `touchstart` also fires on a clean
+			// tap, so `click` is not needed. `preventDefault()` stops the
+			// gesture from scrolling the page underneath.
+			self.cache.$taptarget.on( 'touchstart', function( event ) {
+				event.preventDefault();
+				self.closeToolbar();
 			});
 		},
 
