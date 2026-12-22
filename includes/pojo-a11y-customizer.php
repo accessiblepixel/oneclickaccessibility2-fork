@@ -62,7 +62,7 @@ class Pojo_A11y_Customizer {
 			'title'       => __( 'Size of popout toolbar', 'pojo-accessibility' ),
 			'type'        => 'text',
 			'std'         => '180px',
-			'description' => __( 'Set size of the toolbar popout, in px', 'pojo-accessibility' ),
+			'description' => __( 'Set size of the toolbar popout, in px. Values are limited to between 80px and 300px.', 'pojo-accessibility' ),
 		];
 		
 		$fields[] = [
@@ -188,10 +188,14 @@ class Pojo_A11y_Customizer {
 
 		foreach ( $fields as $field ) {
 			$customizer_id = POJO_A11Y_CUSTOMIZER_OPTIONS . '[' . $field['id'] . ']';
-			$wp_customize->add_setting( $customizer_id, [
+			$setting_args = [
 				'default' => $field['std'] ? $field['std'] : null,
 				'type'    => 'option',
-			] );
+			];
+			if ( 'a11y_toolbar_width' === $field['id'] ) {
+				$setting_args['sanitize_callback'] = [ $this, 'sanitize_toolbar_width' ];
+			}
+			$wp_customize->add_setting( $customizer_id, $setting_args );
 			switch ( $field['type'] ) {
 				case 'color':
 					$wp_customize->add_control( new \WP_Customize_Color_Control( $wp_customize, $field['id'], [
@@ -214,6 +218,33 @@ class Pojo_A11y_Customizer {
 					break;
 			}
 		}
+	}
+
+	/**
+	 * Sanitize the toolbar popout width.
+	 *
+	 * Accepts a pixel value and bounds it to the range of 80px to 300px.
+	 * Unparseable or empty values fall back to the default of 180px.
+	 *
+	 * @param string $input Raw width value, e.g. "180px".
+	 * @return string Sanitized width value with px suffix, e.g. "180px".
+	 */
+	public function sanitize_toolbar_width( $input ) {
+		$width = is_numeric( $input ) ? (int) $input : 0;
+
+		if ( ! $width ) {
+			if ( is_string( $input ) && preg_match( '/^(\d+(?:\.\d+)?)\s*px\s*$/', $input, $matches ) ) {
+				$width = (int) round( (float) $matches[1] );
+			}
+		}
+
+		if ( ! $width ) {
+			return '180px';
+		}
+
+		$width = max( 80, min( 300, $width ) );
+
+		return $width . 'px';
 	}
 
 	public function get_custom_css_code() {

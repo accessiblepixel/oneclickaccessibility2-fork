@@ -75,6 +75,32 @@ final class Pojo_A11y_Frontend {
 		<?php
 	}
 
+	/**
+	 * Get the toolbar popout width, bounded to a safe range.
+	 *
+	 * Bounds the saved width to between 80px and 300px, falling back to
+	 * 180px when the value is missing or unparseable. Handles values
+	 * saved before sanitization was added.
+	 *
+	 * @param string $width Raw width value, e.g. "180px".
+	 * @return string Sanitized width value with px suffix, e.g. "180px".
+	 */
+	public function get_toolbar_width( $width ) {
+		$pixels = is_numeric( $width ) ? (int) $width : 0;
+
+		if ( ! $pixels && is_string( $width ) && preg_match( '/^(\d+(?:\.\d+)?)\s*px\s*$/', $width, $matches ) ) {
+			$pixels = (int) round( (float) $matches[1] );
+		}
+
+		if ( ! $pixels ) {
+			return '180px';
+		}
+
+		$pixels = max( 80, min( 300, $pixels ) );
+
+		return $pixels . 'px';
+	}
+
 	public function print_toolbar() {
 		if ( ! $this->is_toolbar_active() ) {
 			return;
@@ -86,33 +112,31 @@ final class Pojo_A11y_Frontend {
 		if ( empty( $toolbar_position ) || ! in_array( $toolbar_position, [ 'right', 'left' ] ) ) {
 			$toolbar_position = 'left';
 		}
-		$toolbar_width = $customizer_options['a11y_toolbar_width'];
-		if ( empty( $toolbar_width )) { 
-		    $toolbar_width = '180px';}
+		$toolbar_width = $this->get_toolbar_width( isset( $customizer_options['a11y_toolbar_width'] ) ? $customizer_options['a11y_toolbar_width'] : '' );
 		?>
 		<style>
 		<?php
-		if ($toolbar_position == 'right') { 
+		if ($toolbar_position == 'right') {
 		?>
-        #pojo-a11y-toolbar.pojo-a11y-toolbar-right {
-        right: -<?php echo $toolbar_width; ?>;
-        }
-        #pojo-a11y-toolbar.pojo-a11y-toolbar-right .pojo-a11y-toolbar-toggle {
-        right: <?php echo $toolbar_width; ?>;
-        }
-        <?php } 
-        if ($toolbar_position == 'left') {
-        ?>
-        #pojo-a11y-toolbar.pojo-a11y-toolbar-left {
-        left: -<?php echo $toolbar_width; ?>;
-        }
-        #pojo-a11y-toolbar.pojo-a11y-toolbar-left .pojo-a11y-toolbar-toggle {
-        left: <?php echo $toolbar_width; ?>;
-        }
-        <?php }; ?>
-        #pojo-a11y-toolbar .pojo-a11y-toolbar-overlay {
-        width: <?php echo $toolbar_width; ?>;
-        }
+		      #pojo-a11y-toolbar.pojo-a11y-toolbar-right {
+		      right: -<?php echo $toolbar_width; ?>;
+		      }
+		      #pojo-a11y-toolbar.pojo-a11y-toolbar-right .pojo-a11y-toolbar-toggle {
+		      right: <?php echo $toolbar_width; ?>;
+		      }
+		      <?php }
+		      if ($toolbar_position == 'left') {
+		      ?>
+		      #pojo-a11y-toolbar.pojo-a11y-toolbar-left {
+		      left: -<?php echo $toolbar_width; ?>;
+		      }
+		      #pojo-a11y-toolbar.pojo-a11y-toolbar-left .pojo-a11y-toolbar-toggle {
+		      left: <?php echo $toolbar_width; ?>;
+		      }
+		      <?php }; ?>
+		      #pojo-a11y-toolbar .pojo-a11y-toolbar-overlay {
+		      width: <?php echo $toolbar_width; ?>;
+		      }
         </style>
         <div id="pojo-a11y-toolbar-tap-target"></div>
         <?php
