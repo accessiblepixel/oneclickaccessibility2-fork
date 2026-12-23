@@ -24,15 +24,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
 require_once 'modules/plugin-update-checker/plugin-update-checker.php';
 
-$myUpdateChecker = PucFactory::buildUpdateChecker(
-	'https://github.com/accessiblepixel/oneclickaccessibility2-fork/',
-	__FILE__,
-	'oneclickaccessibility'
-);
-
-//Set the branch that contains the development release.
-$myUpdateChecker->setBranch('dev');
-
+// Development mode can be enabled from wp-config.php by defining:
+// define( 'POJO_A11Y_DEVELOPMENT_MODE', true );
+// When enabled, unminified .dev assets are used and updates are pulled
+// from the "dev" branch. When disabled (default), minified assets are
+// used and updates come from GitHub releases (via release assets).
+if ( ! defined( 'POJO_A11Y_DEVELOPMENT_MODE' ) ) {
+	define( 'POJO_A11Y_DEVELOPMENT_MODE', false );
+}
 
 define( 'POJO_A11Y__FILE__', __FILE__ );
 define( 'POJO_A11Y_BASE', plugin_basename( POJO_A11Y__FILE__ ) );
@@ -142,8 +141,27 @@ final class Pojo_Accessibility {
 		new Pojo_A11y_Elementor();
 	}
 
+	public function setup_update_checker() {
+		$myUpdateChecker = PucFactory::buildUpdateChecker(
+			'https://github.com/accessiblepixel/oneclickaccessibility2-fork/',
+			POJO_A11Y__FILE__,
+			'oneclickaccessibility'
+		);
+
+		if ( POJO_A11Y_DEVELOPMENT_MODE ) {
+			// Development channel: track the "dev" branch.
+			$myUpdateChecker->setBranch( 'dev' );
+		} else {
+			// Release channel: use GitHub releases/tags and prefer
+			// release assets (attached zip files) over auto-generated
+			// source archives.
+			$myUpdateChecker->getVcsApi()->enableReleaseAssets( '/\.zip($|[?&#])/i' );
+		}
+	}
+
 	private function __construct() {
 		add_action( 'init', [ &$this, 'bootstrap' ] );
+		add_action( 'plugins_loaded', [ &$this, 'setup_update_checker' ] );
 		add_action( 'admin_init', [ &$this, 'backwards_compatibility' ] );
 		add_action( 'plugins_loaded', [ &$this, 'load_textdomain' ] );
 

@@ -99,12 +99,20 @@ class Pojo_A11y_Test_Frontend extends WP_UnitTestCase {
 			$this->assertStringContainsString( 'oneclickaccessibility', $script->src );
 		}
 
+		// In release mode (default), minified assets should be used
+		if ( isset( $script->src ) ) {
+			$expected_suffix = POJO_A11Y_DEVELOPMENT_MODE ? '.dev' : '.min';
+			$this->assertStringEndsWith( 'oneclickaccessibility' . $expected_suffix . '.js', $script->src );
+		}
+
 		// Check that the style was registered
 		$style = wp_styles()->query( 'pojo-a11y' );
 		$this->assertNotEmpty( $style, 'Style pojo-a11y should be registered' );
 		
 		if ( isset( $style->src ) ) {
 			$this->assertStringContainsString( 'oneclickaccessibility', $style->src );
+			$expected_suffix = POJO_A11Y_DEVELOPMENT_MODE ? '.dev' : '.min';
+			$this->assertStringEndsWith( 'oneclickaccessibility' . $expected_suffix . '.css', $style->src );
 		}
 	}
 

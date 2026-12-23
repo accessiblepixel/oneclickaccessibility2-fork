@@ -30,12 +30,13 @@ final class Pojo_A11y_Frontend {
 	}
 
 	public function enqueue_scripts() {
-		// Use minified assets in production, dev assets when SCRIPT_DEBUG is enabled
-		$suffix = ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) ? '' : '.min';
+		// Use unminified .dev assets in development mode, minified assets otherwise.
+		// Controlled by POJO_A11Y_DEVELOPMENT_MODE (can be defined in wp-config.php).
+		$asset_suffix = POJO_A11Y_DEVELOPMENT_MODE ? '.dev' : '.min';
 
 		wp_register_script(
 			'pojo-a11y',
-			POJO_A11Y_ASSETS_URL . 'js/oneclickaccessibility' . ( $suffix ? $suffix : '.dev' ) . '.js',
+			POJO_A11Y_ASSETS_URL . 'js/oneclickaccessibility' . $asset_suffix . '.js',
 			[ 'jquery' ],
 			'2.3.0',
 			true
@@ -43,7 +44,7 @@ final class Pojo_A11y_Frontend {
 
 		wp_register_style(
 			'pojo-a11y',
-			POJO_A11Y_ASSETS_URL . 'css/oneclickaccessibility' . $suffix . '.css',
+			POJO_A11Y_ASSETS_URL . 'css/oneclickaccessibility' . $asset_suffix . '.css',
 			[],
 			'2.3.0'
 		);

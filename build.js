@@ -31,7 +31,7 @@ async function buildJS() {
 }
 
 async function buildCSS() {
-	const src = path.join(ASSETS_CSS, 'oneclickaccessibility.css');
+	const src = path.join(ASSETS_CSS, 'oneclickaccessibility.dev.css');
 	const dest = path.join(ASSETS_CSS, 'oneclickaccessibility.min.css');
 
 	const input = fs.readFileSync(src);

@@ -98,6 +98,20 @@ Upgrading should be fairly simple. Deactivate the existing plugin, and follow ei
 5. Enjoy!
 
 
+#### Development Mode
+
+The plugin defaults to release mode: minified assets (`oneclickaccessibility.min.js` / `oneclickaccessibility.min.css`) are loaded, and automatic updates are pulled from GitHub releases (using release zip assets when attached).
+
+If you are developing on the plugin, you can enable development mode by adding the following to your `wp-config.php`:
+
+```php
+define( 'POJO_A11Y_DEVELOPMENT_MODE', true );
+```
+
+In development mode:
+- Unminified assets (`oneclickaccessibility.dev.js` / `oneclickaccessibility.dev.css`) are loaded.
+- Automatic updates track the `dev` branch instead of GitHub releases.
+
 #### Screenshots
 
 1. Accessibility Customizer
