@@ -1,0 +1,62 @@
+services:
+  # PHP container with all dependencies for running the WordPress test suite.
+  # This is the primary container for development and testing.
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: oca2-php
+    volumes:
+      - .:/var/www/html
+      - ./docker/php/php.ini:/usr/local/etc/php/conf.d/99-oca2.ini
+      - ./docker/php/my.cnf:/etc/mysql/conf.d/my.cnf
+      - ./docker/entrypoint.sh:/usr/local/bin/entrypoint.sh
+    working_dir: /var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - WORDPRESS_DB_HOST=db:3306
+      - WORDPRESS_DB_USER=wordpress
+      - WORDPRESS_DB_PASSWORD=wordpress
+      - WORDPRESS_DB_NAME=wordpress
+      - WP_TESTS_DIR=/tmp/wordpress-tests-lib
+    networks:
+      - oca2-network
+    # Keep the container alive so you can `docker compose exec php ...`
+    tty: true
+    stdin_open: true
+    # Entrypoint installs dependencies on first start, then runs the command.
+    # To run tests: docker compose exec php vendor/bin/phpunit
+    # To run a shell: docker compose exec php bash
+    entrypoint: ["/usr/local/bin/entrypoint.sh"]
+    command: ["sleep", "infinity"]
+
+  # MariaDB database for the WordPress test suite.
+  db:
+    image: mariadb:10.11
+    container_name: oca2-db
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=wordpress
+      - MYSQL_USER=wordpress
+      - MYSQL_PASSWORD=wordpress
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./docker/mariadb/conf.d:/etc/mysql/conf.d
+      - ./docker/mariadb/init:/docker-entrypoint-initdb.d
+    networks:
+      - oca2-network
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db_data:
+
+networks:
+  oca2-network:
+    driver: bridge

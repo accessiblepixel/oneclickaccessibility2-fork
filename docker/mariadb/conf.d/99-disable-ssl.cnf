@@ -1,0 +1,8 @@
+# Disable SSL/TLS for local connections (test environment only).
+# The PHP client in the test container requires SSL by default,
+# but MariaDB 10.11 doesn't have SSL configured for local sockets.
+[mysqld]
+skip-ssl
+
+[client]
+skip-ssl

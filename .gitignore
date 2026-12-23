@@ -1,10 +1,13 @@
 .idea/
 node_modules/
-.sass-cache/
 build/
 log/
 vendor/
 composer.lock
 npm-debug.log
 .DS_Store
-package-lock.json
+*.swp
+*.swo
+*~
+.vscode/
+.phpunit.result.cache
