@@ -336,7 +336,7 @@ class Pojo_A11y_Customizer {
 
 	public function get_custom_css_code() {
 		$options  = $this->get_customizer_options();
-		$bg_color = $options['a11y_toggle_button_bg_color']; // get_theme_mod( 'a11y_toggle_button_bg_color', '#4054b2' );
+		$bg_color = $options['a11y_toggle_button_bg_color'];
 		if ( ! empty( $bg_color ) ) {
 			$this->add_css_rule( '#pojo-a11y-toolbar .pojo-a11y-toolbar-toggle a', 'background-color', $bg_color );
 			$this->add_css_rule(
@@ -346,27 +346,27 @@ class Pojo_A11y_Customizer {
 			);
 		}
 
-		$outline_style = $options['a11y_focus_outline_style']; // get_theme_mod( 'a11y_focus_outline_style', 'solid' );
+		$outline_style = $options['a11y_focus_outline_style'];
 		if ( ! empty( $outline_style ) ) {
 			$this->add_css_rule( 'body.pojo-a11y-focusable a:focus', 'outline-style', $outline_style . ' !important' );
 		}
 
-		$outline_width = $options['a11y_focus_outline_width']; // get_theme_mod( 'a11y_focus_outline_width', '1px' );
+		$outline_width = $options['a11y_focus_outline_width'];
 		if ( ! empty( $outline_width ) ) {
 			$this->add_css_rule( 'body.pojo-a11y-focusable a:focus', 'outline-width', $outline_width . ' !important' );
 		}
 
-		$outline_color = $options['a11y_focus_outline_color']; // get_theme_mod( 'a11y_focus_outline_color', '#FF0000' );
+		$outline_color = $options['a11y_focus_outline_color'];
 		if ( ! empty( $outline_color ) ) {
 			$this->add_css_rule( 'body.pojo-a11y-focusable a:focus', 'outline-color', $outline_color . ' !important' );
 		}
 
-		$distance_top = $options['a11y_toolbar_distance_top']; // get_theme_mod( 'a11y_toolbar_distance_top', '100px' );
+		$distance_top = $options['a11y_toolbar_distance_top'];
 		if ( ! empty( $distance_top ) ) {
 			$this->add_css_rule( '#pojo-a11y-toolbar', 'top', $distance_top . ' !important' );
 		}
 
-		$distance_top_mobile = $options['a11y_toolbar_distance_top_mobile']; // get_theme_mod( 'a11y_toolbar_distance_top_mobile', '50px' );
+		$distance_top_mobile = $options['a11y_toolbar_distance_top_mobile'];
 		if ( ! empty( $distance_top_mobile ) ) {
 			$this->add_css_code( "@media (max-width: 767px) { #pojo-a11y-toolbar { top: {$distance_top_mobile} !important; } }" );
 		}
@@ -426,7 +426,7 @@ class Pojo_A11y_Customizer {
 		$css            = wp_strip_all_tags( $css );
 		$this->css_code = wp_strip_all_tags( $this->css_code );
 
-		echo '<style ' . $type_attr . '>' . $css . $this->css_code . '</style>';
+		echo '<style ' . esc_attr( $type_attr ). '>' . $css . $this->css_code . '</style>';
 	}
 
 	public function __construct() {

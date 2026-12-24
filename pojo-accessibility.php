@@ -1,6 +1,5 @@
 <?php
-/*
-/*
+/**
  * Plugin Name:       One Click Accessibility 2 Fork
  * Plugin URI:        https://oneclickaccessibility.com
  * Description:       The 'One Click Accessibility' fork without the online account and GDPR implications of the Elementor version. Designed help you make your WordPress website more accessible.
