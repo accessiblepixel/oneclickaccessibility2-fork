@@ -480,15 +480,27 @@ html.pojo-a11y-negative-contrast .waveform-btn {
 /* ---------------- */
 html.pojo-a11y-light-background,
 html.pojo-a11y-light-background *:not(
-#pojo-a11y-toolbar,
-#pojo-a11y-toolbar *,
-    #pojo-a11y-toolbar-tap-target, 
-    .waveform-container *, .pojo-a11y-toolbar-link.active) {
+    #pojo-a11y-toolbar,
+    #pojo-a11y-toolbar *,
+    #pojo-a11y-toolbar-tap-target,
+    .waveform-player, .waveform-player *) {
     background: #fff !important;
     color: #000 !important;
 }
-html.pojo-a11y-light-background .waveform-container.waveform-marker {
-   color: #000 !important; 
+
+/* (Basic) Support for WaveformPlayer in Light Background */
+html.pojo-a11y-light-background .waveform-player,
+html.pojo-a11y-light-background .waveform-player * {
+    --wfp-accent: #005fcc;
+    --wfp-text-color: #000;
+    --wfp-text-secondary-color: #333;
+    --wfp-button-color: #000;
+    --wfp-btn-artwork-color: #fff;
+    --wfp-btn-artwork-scrim: rgba(0, 0, 0, 0.7);
+}
+
+html.pojo-a11y-light-background .waveform-marker {
+    color: #000 !important;
 }
 
 html.pojo-a11y-light-background div#gmap,

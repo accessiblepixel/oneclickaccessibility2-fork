@@ -20,6 +20,7 @@ If you find you’re using this, please tell your friends to consider using the 
 == Changelog ==
 = 2.3.0 - 2026-12-24 =
 
+* **Fix**: Light Background with waveform-player - CSS selectors were wrong, matched them to Negative/High Contrast, added the required --wfp* variables and removed a compound selector that could never match.
 * **Security**: Added sanitizers for all Customiser settings. Colour fields in "text" mode (and other free-text fields) now have angle-bracket tags stripped and suspicious CSS constructs (braces, `expression()`, script-bearing URL schemes, `@`-rules, comments) rejected in favour of the field default. Select fields are validated against their allowed choices. As defence-in-depth, the custom CSS output is also escaped at render time, so values stored before sanitization existed cannot break out of the `<style>` element. Child combinators (`.a > .b`) and CSS variables (`var(--x)`) continue to work as intended.
 * **Improved**: Added a sanitizer for "Toolbar Popout Size" to bind it to 80-300 px #26
 * **Fix**: Enlarged text no longer widens the page and pushes the fixed toolbar off-screen. When text is enlarged, `<pre>`/`<code>` blocks now wrap long lines (`white-space: pre-wrap`), all elements may break over-long unbreakable strings (`overflow-wrap: anywhere`), and any residual horizontal overflow is clipped (`overflow-x: clip`) instead of creating a scrollbar that displaces the toolbar's fixed positioning reference.
