@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<ruleset name="One Click Accessibility 2 Fork">
+	<description>PHPCS configuration for the One Click Accessibility 2 Fork plugin.</description>
+
+	<!-- Use the WordPress coding standard. -->
+	<rule ref="WordPress"/>
+
+	<!-- The codebase intentionally uses PHP short array syntax ([]), which
+	     modern PHP practice prefers and which requires PHP 5.4+ (this plugin
+	     requires 7.4+). Exclude the sniff so it doesn't drown out real issues. -->
+	<rule ref="Universal.Arrays.DisallowShortArraySyntax.Found">
+		<severity>0</severity>
+	</rule>
+
+	<!-- Scan only the plugin's own PHP source. -->
+	<file>.</file>
+	<arg name="extensions" value="php"/>
+
+	<!-- Exclude third-party and tooling directories that must not be sniffed.
+	     Without these, `composer lint` tries to lint vendor/ and the bundled
+	     plugin-update-checker module, which is slow and can exhaust memory. -->
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/node_modules/*</exclude-pattern>
+	<exclude-pattern>/modules/plugin-update-checker/*</exclude-pattern>
+	<exclude-pattern>/dist/*</exclude-pattern>
+	<exclude-pattern>/tests/phpunit/*</exclude-pattern>
+</ruleset>

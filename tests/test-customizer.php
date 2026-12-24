@@ -9,7 +9,7 @@ class Pojo_A11y_Test_Customizer extends WP_UnitTestCase {
 
 	public function set_up() {
 		parent::set_up();
-		$this->customizer = Pojo_Accessibility::$instance->customizer;
+		$this->customizer = new Pojo_A11y_Customizer();
 
 		// Force the "text field" color mode so that customize_a11y() registers
 		// only text/select controls. The customizer classes (e.g.
@@ -26,7 +26,7 @@ class Pojo_A11y_Test_Customizer extends WP_UnitTestCase {
 	 * @return object
 	 */
 	private function create_customize_manager_stub() {
-		return new class {
+		return new class() {
 			/**
 			 * @var array
 			 */
@@ -143,34 +143,34 @@ class Pojo_A11y_Test_Customizer extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Other settings should not get the width sanitizer attached.
+	 * Other settings should not get the width sanitizer attached, but every
+	 * setting should carry some sanitize callback so nothing is stored raw.
 	 */
-	public function test_customize_a11y_does_not_sanitize_other_settings_with_width_callback() {
+	public function test_customize_a11y_does_not_use_width_callback_for_other_settings() {
 		$stub = $this->create_customize_manager_stub();
 
 		$this->customizer->customize_a11y( $stub );
 
 		$icon_setting_id = POJO_A11Y_CUSTOMIZER_OPTIONS . '[a11y_toolbar_icon]';
 		$this->assertArrayHasKey( $icon_setting_id, $stub->settings, 'The toolbar icon setting should be registered' );
-		$this->assertArrayNotHasKey(
-			'sanitize_callback',
-			$stub->settings[ $icon_setting_id ],
+		$this->assertNotSame(
+			[ $this->customizer, 'sanitize_toolbar_width' ],
+			isset( $stub->settings[ $icon_setting_id ]['sanitize_callback'] ) ? $stub->settings[ $icon_setting_id ]['sanitize_callback'] : null,
 			'The toolbar icon setting should not use the width sanitizer'
 		);
 
-		// Exactly one setting (the toolbar width) should carry a sanitize callback.
+		// Every registered setting should carry a sanitize callback.
 		$with_callback = array_filter(
 			$stub->settings,
 			static function ( $args ) {
 				return isset( $args['sanitize_callback'] );
 			}
 		);
-		$this->assertCount( 1, $with_callback, 'Only the toolbar width setting should have a sanitize callback' );
+		$this->assertCount( count( $stub->settings ), $with_callback, 'Every setting should have a sanitize callback' );
 	}
 
 	/**
-	 * The customizer fields list should include the toolbar width field,
-	 * which is the only field with a dedicated sanitize callback.
+	 * The customizer fields list should include the toolbar width field.
 	 */
 	public function test_get_customizer_fields_includes_toolbar_width() {
 		$fields       = $this->customizer->get_customizer_fields();
@@ -187,5 +187,113 @@ class Pojo_A11y_Test_Customizer extends WP_UnitTestCase {
 		$this->assertContains( 'a11y_toolbar_width', $field_ids );
 		$this->assertCount( 1, $width_fields );
 		$this->assertSame( '180px', $width_fields[0]['std'] );
+	}
+
+	/**
+	 * sanitize_css_value() should accept ordinary CSS colour values unchanged.
+	 */
+	public function test_sanitize_css_value_accepts_valid_colours() {
+		$this->assertSame( '#ffffff', $this->customizer->sanitize_css_value( '#ffffff', '#000000' ) );
+		$this->assertSame( 'red', $this->customizer->sanitize_css_value( 'red', '#000000' ) );
+		$this->assertSame( 'rgb(255, 0, 0)', $this->customizer->sanitize_css_value( 'rgb(255, 0, 0)', '#000000' ) );
+		$this->assertSame( 'hsl(120, 50%, 50%)', $this->customizer->sanitize_css_value( 'hsl(120, 50%, 50%)', '#000000' ) );
+		$this->assertSame( 'var(--brand-color)', $this->customizer->sanitize_css_value( 'var(--brand-color)', '#000000' ) );
+		$this->assertSame( '#fff', $this->customizer->sanitize_css_value( '  #fff  ', '#000000' ) );
+	}
+
+	/**
+	 * sanitize_css_value() should strip HTML/script tags while leaving legal
+	 * CSS untouched — in particular the child combinator, which uses ">".
+	 */
+	public function test_sanitize_css_value_strips_tags_but_keeps_child_combinator() {
+		// A payload that breaks out of a <style> element has its angle-bracket
+		// tags stripped. The residue is inert text that cannot execute or
+		// break out of the <style> element.
+		$result = $this->customizer->sanitize_css_value( '</style><script>alert(1)</script><style>#000000', '#000000' );
+		$this->assertStringNotContainsString( '<', $result );
+		$this->assertStringNotContainsString( '>', $result );
+		$this->assertStringNotContainsString( 'script', $result );
+
+		// An event-handler tag is stripped. Any residue is inert text with no
+		// angle brackets — it cannot execute, and a browser CSS parser will
+		// simply ignore the invalid declaration.
+		$residue = $this->customizer->sanitize_css_value( '<img src=x onerror=alert(1)>#000000', '#000000' );
+		$this->assertStringNotContainsString( '<', $residue );
+		$this->assertStringNotContainsString( '>', $residue );
+		$this->assertStringContainsString( '#000000', $residue );
+
+		// An unclosed "<" consumes the remainder of the string (the regex
+		// "<[^>]*>?" matches "<" plus zero non-">" characters), so no
+		// angle-bracket syntax survives; only inert text remains.
+		$unclosed = $this->customizer->sanitize_css_value( 'red <script>alert(1)', '#000000' );
+		$this->assertStringNotContainsString( '<', $unclosed );
+		$this->assertStringNotContainsString( '>', $unclosed );
+		$this->assertStringNotContainsString( 'script', $unclosed );
+
+		// A lone ">" — as used by the CSS child combinator — is legal and
+		// must survive sanitisation untouched.
+		$this->assertSame(
+			'.menu > li',
+			$this->customizer->sanitize_css_value( '.menu > li', '#000000' )
+		);
+	}
+
+	/**
+	 * sanitize_css_value() should reject suspicious constructs by falling
+	 * back to the default value.
+	 */
+	public function test_sanitize_css_value_rejects_suspicious_constructs() {
+		$this->assertSame( '#000000', $this->customizer->sanitize_css_value( 'expression(alert(1))', '#000000' ) );
+		$this->assertSame( '#000000', $this->customizer->sanitize_css_value( 'url(javascript:alert(1))', '#000000' ) );
+		$this->assertSame( '#000000', $this->customizer->sanitize_css_value( 'url(data:text/html,<script>alert(1)</script>)', '#000000' ) );
+		$this->assertSame( '#000000', $this->customizer->sanitize_css_value( '@import "evil.css"', '#000000' ) );
+		$this->assertSame( '#000000', $this->customizer->sanitize_css_value( 'red; } body { display: none', '#000000' ) );
+		$this->assertSame( '#000000', $this->customizer->sanitize_css_value( '', '#000000' ) );
+		$this->assertSame( '#000000', $this->customizer->sanitize_css_value( null, '#000000' ) );
+		$this->assertSame( '#000000', $this->customizer->sanitize_css_value( [ 'x' ], '#000000' ) );
+	}
+
+	/**
+	 * sanitize_select_value() should accept allowed choices and fall back to
+	 * the field default otherwise.
+	 */
+	public function test_sanitize_select_value_allows_choices_only() {
+		$field = [
+			'type'    => 'select',
+			'std'     => 'one-click',
+			'choices' => [
+				'one-click'  => 'One Click',
+				'wheelchair' => 'Wheelchair',
+			],
+		];
+
+		$this->assertSame( 'wheelchair', $this->customizer->sanitize_select_value( 'wheelchair', $field ) );
+		$this->assertSame( 'one-click', $this->customizer->sanitize_select_value( '<script>alert(1)</script>', $field ) );
+		$this->assertSame( 'one-click', $this->customizer->sanitize_select_value( 'bogus', $field ) );
+	}
+
+	/**
+	 * print_css_code() must not echo raw stored options: a value poisoned
+	 * before sanitization existed must be neutralised in the output.
+	 */
+	public function test_print_css_code_neutralises_poisoned_stored_options() {
+		$poisoned = '</style><script>alert(1)</script><style>';
+
+		// Simulate options saved before sanitization existed, poisoning one
+		// of the colour fields that get_custom_css_code() reads directly.
+		$poisoned_options = [];
+		foreach ( $this->customizer->get_customizer_fields() as $field ) {
+			$poisoned_options[ $field['id'] ] = $field['std'];
+		}
+		$poisoned_options['a11y_toggle_button_bg_color'] = $poisoned;
+		update_option( POJO_A11Y_CUSTOMIZER_OPTIONS, $poisoned_options );
+
+		$fresh_customizer = new Pojo_A11y_Customizer();
+		ob_start();
+		$fresh_customizer->print_css_code();
+		$output = ob_get_clean();
+
+		$this->assertStringNotContainsString( '<script>', $output );
+		$this->assertSame( 1, substr_count( $output, '<style' ), 'Output should contain exactly one <style> opening tag' );
 	}
 }

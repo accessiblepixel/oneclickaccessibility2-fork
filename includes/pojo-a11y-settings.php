@@ -9,21 +9,21 @@ class Pojo_A11y_Settings {
 
 	public $menu_slug = null;
 
-	const PAGE_ID = 'pojo-a11y';
-	const SETTINGS_PAGE = 'toplevel_page_accessibility-settings';
-	const TOOLBAR_PAGE = 'accessibility_page_accessibility-toolbar';
-	const FIELD_TEXT = 'text';
-	const FIELD_SELECT = 'select';
+	const PAGE_ID             = 'pojo-a11y';
+	const SETTINGS_PAGE       = 'toplevel_page_accessibility-settings';
+	const TOOLBAR_PAGE        = 'accessibility_page_accessibility-toolbar';
+	const FIELD_TEXT          = 'text';
+	const FIELD_SELECT        = 'select';
 	const FIELD_CHECKBOX_LIST = 'checkbox_list';
 
 	protected $_fields = [];
 
-	protected $_sections = [];
-	protected $_defaults = [];
-	protected $_pages = [];
-	public $_page_title = '';
+	protected $_sections     = [];
+	protected $_defaults     = [];
+	protected $_pages        = [];
+	public $_page_title      = '';
 	public $_page_menu_title = '';
-	public $_menu_parent = '';
+	public $_menu_parent     = '';
 
 
 	/**
@@ -37,10 +37,10 @@ class Pojo_A11y_Settings {
 		$fields = [];
 
 		$fields[] = [
-			'id'      => 'pojo_a11y_toolbar',
-			'title'   => __( 'Display Toolbar', 'pojo-accessibility' ),
-			'type'    => self::FIELD_SELECT,
-			'options' => [
+			'id'                => 'pojo_a11y_toolbar',
+			'title'             => __( 'Display Toolbar', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'options'           => [
 				'enable'          => __( 'Show on all devices', 'pojo-accessibility' ),
 				'visible-desktop' => __( 'Visible Desktop', 'pojo-accessibility' ),
 				'visible-tablet'  => __( 'Visible Tablet', 'pojo-accessibility' ),
@@ -50,59 +50,59 @@ class Pojo_A11y_Settings {
 				'hidden-phone'    => __( 'Hidden Phone', 'pojo-accessibility' ),
 				'disable'         => __( 'Disable', 'pojo-accessibility' ),
 			],
-			'std'     => 'enable',
+			'std'               => 'enable',
 			'sanitize_callback' => [ $this, 'sanitize_toolbar_display' ],
 		];
 
 		$toolbar_options_classes = 'pojo-a11y-toolbar-button';
 
 		$fields[] = [
-			'id'    => 'pojo_a11y_toolbar_title',
-			'title' => __( 'Title', 'pojo-accessibility' ),
-			'type'  => self::FIELD_TEXT,
-			'desc'  => __( 'Title top of the toolbar (recommended).', 'pojo-accessibility' ),
-			'class' => $toolbar_options_classes,
-			'std'   => __( 'Accessibility Tools', 'pojo-accessibility' ),
+			'id'                => 'pojo_a11y_toolbar_title',
+			'title'             => __( 'Title', 'pojo-accessibility' ),
+			'type'              => self::FIELD_TEXT,
+			'desc'              => __( 'Title top of the toolbar (recommended).', 'pojo-accessibility' ),
+			'class'             => $toolbar_options_classes,
+			'std'               => __( 'Accessibility Tools', 'pojo-accessibility' ),
 			'sanitize_callback' => 'sanitize_text_field',
 		];
 
 		$fields[] = [
-			'id'      => 'pojo_a11y_toolbar_button_resize_font',
-			'title'   => __( 'Resize Font', 'pojo-accessibility' ),
-			'type'    => self::FIELD_SELECT,
-			'class'   => $toolbar_options_classes,
-			'options' => [
+			'id'                => 'pojo_a11y_toolbar_button_resize_font',
+			'title'             => __( 'Resize Font', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'class'             => $toolbar_options_classes,
+			'options'           => [
 				'enable'  => __( 'Enable', 'pojo-accessibility' ),
 				'disable' => __( 'Disable', 'pojo-accessibility' ),
 			],
-			'std'     => 'enable',
+			'std'               => 'enable',
 			'sanitize_callback' => [ $this, 'sanitize_enabled_disabled' ],
 		];
 
 		$fields[] = [
-			'id'    => 'pojo_a11y_toolbar_button_resize_font_add_title',
-			'title' => __( 'Increase Text', 'pojo-accessibility' ),
-			'type'  => self::FIELD_TEXT,
-			'class' => $toolbar_options_classes . ' pojo-settings-child-row no-border',
-			'std'   => __( 'Increase Text', 'pojo-accessibility' ),
+			'id'                => 'pojo_a11y_toolbar_button_resize_font_add_title',
+			'title'             => __( 'Increase Text', 'pojo-accessibility' ),
+			'type'              => self::FIELD_TEXT,
+			'class'             => $toolbar_options_classes . ' pojo-settings-child-row no-border',
+			'std'               => __( 'Increase Text', 'pojo-accessibility' ),
 			'sanitize_callback' => 'sanitize_text_field',
 		];
 
 		$fields[] = [
-			'id'    => 'pojo_a11y_toolbar_button_resize_font_less_title',
-			'title' => __( 'Decrease Text', 'pojo-accessibility' ),
-			'type'  => self::FIELD_TEXT,
-			'class' => $toolbar_options_classes . ' pojo-settings-child-row',
-			'std'   => __( 'Decrease Text', 'pojo-accessibility' ),
+			'id'                => 'pojo_a11y_toolbar_button_resize_font_less_title',
+			'title'             => __( 'Decrease Text', 'pojo-accessibility' ),
+			'type'              => self::FIELD_TEXT,
+			'class'             => $toolbar_options_classes . ' pojo-settings-child-row',
+			'std'               => __( 'Decrease Text', 'pojo-accessibility' ),
 			'sanitize_callback' => 'sanitize_text_field',
 		];
 
 		$fields[] = [
-			'id' => 'pojo_a11y_maximum_zoom_level',
-			'title' => __( 'Maximum Text Size Steps', 'pojo-accessibility' ),
-			'type' => self::FIELD_SELECT,
-			'desc' => __( 'Define Maximum zoom level settings', 'pojo-accessibility' ),
-			'options' => [
+			'id'                => 'pojo_a11y_maximum_zoom_level',
+			'title'             => __( 'Maximum Text Size Steps', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'desc'              => __( 'Define Maximum zoom level settings', 'pojo-accessibility' ),
+			'options'           => [
 				'130' => __( '1 step', 'pojo-accessibility' ),
 				'140' => __( '2 steps', 'pojo-accessibility' ),
 				'150' => __( '3 steps', 'pojo-accessibility' ),
@@ -111,221 +111,221 @@ class Pojo_A11y_Settings {
 				'180' => __( '6 steps', 'pojo-accessibility' ),
 				'200' => __( '7 steps', 'pojo-accessibility' ),
 			],
-			'std' => '200',
-			'sanitize_callback' => [ $this, 'sanitize_maximumzoom'],
+			'std'               => '200',
+			'sanitize_callback' => [ $this, 'sanitize_maximumzoom' ],
 		];
 
 		$fields[] = [
-			'id'      => 'pojo_a11y_toolbar_button_grayscale',
-			'title'   => __( 'Grayscale', 'pojo-accessibility' ),
-			'type'    => self::FIELD_SELECT,
-			'class'   => $toolbar_options_classes,
-			'options' => [
+			'id'                => 'pojo_a11y_toolbar_button_grayscale',
+			'title'             => __( 'Grayscale', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'class'             => $toolbar_options_classes,
+			'options'           => [
 				'enable'  => __( 'Enable', 'pojo-accessibility' ),
 				'disable' => __( 'Disable', 'pojo-accessibility' ),
 			],
-			'std'     => 'enable',
+			'std'               => 'enable',
 			'sanitize_callback' => [ $this, 'sanitize_enabled_disabled' ],
 		];
 
 		$fields[] = [
-			'id'    => 'pojo_a11y_toolbar_button_grayscale_title',
-			'title' => __( 'Grayscale Title', 'pojo-accessibility' ),
-			'type'  => self::FIELD_TEXT,
-			'class' => $toolbar_options_classes . ' pojo-settings-child-row',
-			'std'   => __( 'Grayscale', 'pojo-accessibility' ),
+			'id'                => 'pojo_a11y_toolbar_button_grayscale_title',
+			'title'             => __( 'Grayscale Title', 'pojo-accessibility' ),
+			'type'              => self::FIELD_TEXT,
+			'class'             => $toolbar_options_classes . ' pojo-settings-child-row',
+			'std'               => __( 'Grayscale', 'pojo-accessibility' ),
 			'sanitize_callback' => 'sanitize_text_field',
 		];
 
 		$fields[] = [
-			'id'      => 'pojo_a11y_toolbar_button_high_contrast',
-			'title'   => __( 'High Contrast', 'pojo-accessibility' ),
-			'type'    => self::FIELD_SELECT,
-			'class'   => $toolbar_options_classes,
-			'options' => [
+			'id'                => 'pojo_a11y_toolbar_button_high_contrast',
+			'title'             => __( 'High Contrast', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'class'             => $toolbar_options_classes,
+			'options'           => [
 				'enable'  => __( 'Enable', 'pojo-accessibility' ),
 				'disable' => __( 'Disable', 'pojo-accessibility' ),
 			],
-			'std'     => 'enable',
+			'std'               => 'enable',
 			'sanitize_callback' => [ $this, 'sanitize_enabled_disabled' ],
 		];
 
 		$fields[] = [
-			'id'    => 'pojo_a11y_toolbar_button_high_contrast_title',
-			'title' => __( 'High Contrast Title', 'pojo-accessibility' ),
-			'type'  => self::FIELD_TEXT,
-			'class' => $toolbar_options_classes . ' pojo-settings-child-row',
-			'std'   => __( 'High Contrast', 'pojo-accessibility' ),
+			'id'                => 'pojo_a11y_toolbar_button_high_contrast_title',
+			'title'             => __( 'High Contrast Title', 'pojo-accessibility' ),
+			'type'              => self::FIELD_TEXT,
+			'class'             => $toolbar_options_classes . ' pojo-settings-child-row',
+			'std'               => __( 'High Contrast', 'pojo-accessibility' ),
 			'sanitize_callback' => 'sanitize_text_field',
 		];
 
 		$fields[] = [
-			'id'      => 'pojo_a11y_toolbar_button_negative_contrast',
-			'title'   => __( 'Negative Contrast', 'pojo-accessibility' ),
-			'type'    => self::FIELD_SELECT,
-			'class'   => $toolbar_options_classes,
-			'options' => [
+			'id'                => 'pojo_a11y_toolbar_button_negative_contrast',
+			'title'             => __( 'Negative Contrast', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'class'             => $toolbar_options_classes,
+			'options'           => [
 				'enable'  => __( 'Enable', 'pojo-accessibility' ),
 				'disable' => __( 'Disable', 'pojo-accessibility' ),
 			],
-			'std'     => 'enable',
+			'std'               => 'enable',
 			'sanitize_callback' => [ $this, 'sanitize_enabled_disabled' ],
 		];
 
 		$fields[] = [
-			'id'    => 'pojo_a11y_toolbar_button_negative_contrast_title',
-			'title' => __( 'Negative Contrast Title', 'pojo-accessibility' ),
-			'type'  => self::FIELD_TEXT,
-			'class' => $toolbar_options_classes . ' pojo-settings-child-row',
-			'std'   => __( 'Negative Contrast', 'pojo-accessibility' ),
+			'id'                => 'pojo_a11y_toolbar_button_negative_contrast_title',
+			'title'             => __( 'Negative Contrast Title', 'pojo-accessibility' ),
+			'type'              => self::FIELD_TEXT,
+			'class'             => $toolbar_options_classes . ' pojo-settings-child-row',
+			'std'               => __( 'Negative Contrast', 'pojo-accessibility' ),
 			'sanitize_callback' => 'sanitize_text_field',
 		];
 
 		$fields[] = [
-			'id'      => 'pojo_a11y_toolbar_button_light_bg',
-			'title'   => __( 'Light Background', 'pojo-accessibility' ),
-			'type'    => self::FIELD_SELECT,
-			'class'   => $toolbar_options_classes,
-			'options' => [
+			'id'                => 'pojo_a11y_toolbar_button_light_bg',
+			'title'             => __( 'Light Background', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'class'             => $toolbar_options_classes,
+			'options'           => [
 				'enable'  => __( 'Enable', 'pojo-accessibility' ),
 				'disable' => __( 'Disable', 'pojo-accessibility' ),
 			],
-			'std'     => 'enable',
+			'std'               => 'enable',
 			'sanitize_callback' => [ $this, 'sanitize_enabled_disabled' ],
 		];
 
 		$fields[] = [
-			'id'    => 'pojo_a11y_toolbar_button_light_bg_title',
-			'title' => __( 'Light Background Title', 'pojo-accessibility' ),
-			'type'  => self::FIELD_TEXT,
-			'class' => $toolbar_options_classes . ' pojo-settings-child-row',
-			'std'   => __( 'Light Background', 'pojo-accessibility' ),
+			'id'                => 'pojo_a11y_toolbar_button_light_bg_title',
+			'title'             => __( 'Light Background Title', 'pojo-accessibility' ),
+			'type'              => self::FIELD_TEXT,
+			'class'             => $toolbar_options_classes . ' pojo-settings-child-row',
+			'std'               => __( 'Light Background', 'pojo-accessibility' ),
 			'sanitize_callback' => 'sanitize_text_field',
 		];
 
 		$fields[] = [
-			'id'      => 'pojo_a11y_toolbar_button_links_underline',
-			'title'   => __( 'Links Underline', 'pojo-accessibility' ),
-			'type'    => self::FIELD_SELECT,
-			'class'   => $toolbar_options_classes,
-			'options' => [
+			'id'                => 'pojo_a11y_toolbar_button_links_underline',
+			'title'             => __( 'Links Underline', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'class'             => $toolbar_options_classes,
+			'options'           => [
 				'enable'  => __( 'Enable', 'pojo-accessibility' ),
 				'disable' => __( 'Disable', 'pojo-accessibility' ),
 			],
-			'std'     => 'enable',
+			'std'               => 'enable',
 			'sanitize_callback' => [ $this, 'sanitize_enabled_disabled' ],
 		];
 
 		$fields[] = [
-			'id'    => 'pojo_a11y_toolbar_button_links_underline_title',
-			'title' => __( 'Links Underline Title', 'pojo-accessibility' ),
-			'type'  => self::FIELD_TEXT,
-			'class' => $toolbar_options_classes . ' pojo-settings-child-row',
-			'std'   => __( 'Links Underline', 'pojo-accessibility' ),
+			'id'                => 'pojo_a11y_toolbar_button_links_underline_title',
+			'title'             => __( 'Links Underline Title', 'pojo-accessibility' ),
+			'type'              => self::FIELD_TEXT,
+			'class'             => $toolbar_options_classes . ' pojo-settings-child-row',
+			'std'               => __( 'Links Underline', 'pojo-accessibility' ),
 			'sanitize_callback' => 'sanitize_text_field',
 		];
 
 		$fields[] = [
-			'id'      => 'pojo_a11y_toolbar_button_readable_font',
-			'title'   => __( 'Readable Font', 'pojo-accessibility' ),
-			'type'    => self::FIELD_SELECT,
-			'class'   => $toolbar_options_classes,
-			'options' => [
+			'id'                => 'pojo_a11y_toolbar_button_readable_font',
+			'title'             => __( 'Readable Font', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'class'             => $toolbar_options_classes,
+			'options'           => [
 				'enable'  => __( 'Enable', 'pojo-accessibility' ),
 				'disable' => __( 'Disable', 'pojo-accessibility' ),
 			],
-			'std'     => 'enable',
+			'std'               => 'enable',
 			'sanitize_callback' => [ $this, 'sanitize_enabled_disabled' ],
 		];
-		
+
 		$fields[] = [
-			'id'    => 'pojo_a11y_toolbar_button_readable_font_title',
-			'title' => __( 'Readable Font Title', 'pojo-accessibility' ),
-			'type'  => self::FIELD_TEXT,
-			'class' => $toolbar_options_classes . ' pojo-settings-child-row',
-			'std'   => __( 'Readable Font', 'pojo-accessibility' ),
+			'id'                => 'pojo_a11y_toolbar_button_readable_font_title',
+			'title'             => __( 'Readable Font Title', 'pojo-accessibility' ),
+			'type'              => self::FIELD_TEXT,
+			'class'             => $toolbar_options_classes . ' pojo-settings-child-row',
+			'std'               => __( 'Readable Font', 'pojo-accessibility' ),
 			'sanitize_callback' => 'sanitize_text_field',
 		];
-		
+
 		$fields[] = [
-			'id'      => 'pojo_a11y_toolbar_button_opendyslexic',
-			'title'   => __( 'OpenDyslexic Font', 'pojo-accessibility' ),
-			'type'    => self::FIELD_SELECT,
-			'class'   => $toolbar_options_classes,
-			'options' => [
+			'id'                => 'pojo_a11y_toolbar_button_opendyslexic',
+			'title'             => __( 'OpenDyslexic Font', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'class'             => $toolbar_options_classes,
+			'options'           => [
 				'enable'  => __( 'Enable', 'pojo-accessibility' ),
 				'disable' => __( 'Disable', 'pojo-accessibility' ),
 			],
-			'std'     => 'enable',
+			'std'               => 'enable',
 			'sanitize_callback' => [ $this, 'sanitize_enabled_disabled' ],
 		];
-		
-		$fields[] = [
-            'id'    => 'pojo_a11y_toolbar_button_opendyslexic_title',
-            'title' => __( 'OpenDyslexic Font Title', 'pojo-accessibility' ),
-            'type'  => self::FIELD_TEXT,
-            'class' => $toolbar_options_classes . ' pojo-settings-child-row',
-            'std'   => __( 'OpenDyslexic', 'pojo-accessibility' ),
-            'sanitize_callback' => 'sanitize_text_field',
-        ];
 
 		$fields[] = [
-			'id'    => 'pojo_a11y_toolbar_button_sitemap_title',
-			'title' => __( 'Sitemap Title', 'pojo-accessibility' ),
-			'type'  => self::FIELD_TEXT,
-			'class' => $toolbar_options_classes,
-			'std'   => __( 'Sitemap', 'pojo-accessibility' ),
+			'id'                => 'pojo_a11y_toolbar_button_opendyslexic_title',
+			'title'             => __( 'OpenDyslexic Font Title', 'pojo-accessibility' ),
+			'type'              => self::FIELD_TEXT,
+			'class'             => $toolbar_options_classes . ' pojo-settings-child-row',
+			'std'               => __( 'OpenDyslexic', 'pojo-accessibility' ),
 			'sanitize_callback' => 'sanitize_text_field',
 		];
 
 		$fields[] = [
-			'id'          => 'pojo_a11y_toolbar_button_sitemap_link',
-			'title'       => __( 'Sitemap Link', 'pojo-accessibility' ),
-			'type'        => self::FIELD_TEXT,
-			'placeholder' => 'https://your-domain.com/sitemap',
-			'desc'        => __( 'Link for sitemap page in your website. Leave blank to disable.', 'pojo-accessibility' ),
-			'class'       => $toolbar_options_classes . ' pojo-settings-child-row',
-			'std'         => '',
+			'id'                => 'pojo_a11y_toolbar_button_sitemap_title',
+			'title'             => __( 'Sitemap Title', 'pojo-accessibility' ),
+			'type'              => self::FIELD_TEXT,
+			'class'             => $toolbar_options_classes,
+			'std'               => __( 'Sitemap', 'pojo-accessibility' ),
+			'sanitize_callback' => 'sanitize_text_field',
+		];
+
+		$fields[] = [
+			'id'                => 'pojo_a11y_toolbar_button_sitemap_link',
+			'title'             => __( 'Sitemap Link', 'pojo-accessibility' ),
+			'type'              => self::FIELD_TEXT,
+			'placeholder'       => 'https://your-domain.com/sitemap',
+			'desc'              => __( 'Link for sitemap page in your website. Leave blank to disable.', 'pojo-accessibility' ),
+			'class'             => $toolbar_options_classes . ' pojo-settings-child-row',
+			'std'               => '',
 			'sanitize_callback' => 'sanitize_url',
 		];
 
 		$fields[] = [
-			'id'    => 'pojo_a11y_toolbar_button_help_title',
-			'title' => __( 'Help Title', 'pojo-accessibility' ),
-			'type'  => self::FIELD_TEXT,
-			'class' => $toolbar_options_classes,
-			'std'   => __( 'Help', 'pojo-accessibility' ),
+			'id'                => 'pojo_a11y_toolbar_button_help_title',
+			'title'             => __( 'Help Title', 'pojo-accessibility' ),
+			'type'              => self::FIELD_TEXT,
+			'class'             => $toolbar_options_classes,
+			'std'               => __( 'Help', 'pojo-accessibility' ),
 			'sanitize_callback' => 'sanitize_text_field',
 		];
 
 		$fields[] = [
-			'id'          => 'pojo_a11y_toolbar_button_help_link',
-			'title'       => __( 'Help Link', 'pojo-accessibility' ),
-			'type'        => self::FIELD_TEXT,
-			'placeholder' => 'https://your-domain.com/help',
-			'desc'        => __( 'Link for help page in your website. Leave blank to disable.', 'pojo-accessibility' ),
-			'class'       => $toolbar_options_classes . ' pojo-settings-child-row',
-			'std'         => '',
+			'id'                => 'pojo_a11y_toolbar_button_help_link',
+			'title'             => __( 'Help Link', 'pojo-accessibility' ),
+			'type'              => self::FIELD_TEXT,
+			'placeholder'       => 'https://your-domain.com/help',
+			'desc'              => __( 'Link for help page in your website. Leave blank to disable.', 'pojo-accessibility' ),
+			'class'             => $toolbar_options_classes . ' pojo-settings-child-row',
+			'std'               => '',
 			'sanitize_callback' => 'sanitize_url',
 		];
 
 		$fields[] = [
-			'id'    => 'pojo_a11y_toolbar_button_feedback_title',
-			'title' => __( 'Feedback Title', 'pojo-accessibility' ),
-			'type'  => self::FIELD_TEXT,
-			'class' => $toolbar_options_classes,
-			'std'   => __( 'Feedback', 'pojo-accessibility' ),
+			'id'                => 'pojo_a11y_toolbar_button_feedback_title',
+			'title'             => __( 'Feedback Title', 'pojo-accessibility' ),
+			'type'              => self::FIELD_TEXT,
+			'class'             => $toolbar_options_classes,
+			'std'               => __( 'Feedback', 'pojo-accessibility' ),
 			'sanitize_callback' => 'sanitize_text_field',
 		];
 
 		$fields[] = [
-			'id'          => 'pojo_a11y_toolbar_button_feedback_link',
-			'title'       => __( 'Feedback Link', 'pojo-accessibility' ),
-			'type'        => self::FIELD_TEXT,
-			'placeholder' => 'https://your-domain.com/feedback',
-			'desc'        => __( 'Link for feedback page in your website. Leave blank to disable.', 'pojo-accessibility' ),
-			'class'       => $toolbar_options_classes . ' pojo-settings-child-row',
-			'std'         => '',
+			'id'                => 'pojo_a11y_toolbar_button_feedback_link',
+			'title'             => __( 'Feedback Link', 'pojo-accessibility' ),
+			'type'              => self::FIELD_TEXT,
+			'placeholder'       => 'https://your-domain.com/feedback',
+			'desc'              => __( 'Link for feedback page in your website. Leave blank to disable.', 'pojo-accessibility' ),
+			'class'             => $toolbar_options_classes . ' pojo-settings-child-row',
+			'std'               => '',
 			'sanitize_callback' => 'sanitize_url',
 		];
 
@@ -341,7 +341,8 @@ class Pojo_A11y_Settings {
 			'id'     => 'section-a11y-styles',
 			'page'   => self::TOOLBAR_PAGE,
 			'title'  => __( 'Style Settings', 'pojo-accessibility' ),
-			'intro'  => sprintf( __( 'For style settings of accessibility tools go to > Customize > <a href="%s">Accessibility</a>.', 'pojo-accessibility' ),
+			'intro'  => sprintf(
+				__( 'For style settings of accessibility tools go to > Customize > <a href="%s">Accessibility</a>.', 'pojo-accessibility' ),
 				$this->get_admin_url( 'customizer' )
 			),
 			'fields' => [],
@@ -354,99 +355,101 @@ class Pojo_A11y_Settings {
 		$fields = [];
 
 		$fields[] = [
-			'id'      => 'pojo_a11y_focusable',
-			'title'   => __( 'Add Outline Focus', 'pojo-accessibility' ),
-			'type'    => self::FIELD_SELECT,
-			'desc'    => __( 'Add outline to elements on keyboard focus.', 'pojo-accessibility' ),
-			'options' => [
+			'id'                => 'pojo_a11y_focusable',
+			'title'             => __( 'Add Outline Focus', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'desc'              => __( 'Add outline to elements on keyboard focus.', 'pojo-accessibility' ),
+			'options'           => [
 				'enable'  => __( 'Enable', 'pojo-accessibility' ),
 				'disable' => __( 'Disable', 'pojo-accessibility' ),
 			],
-			'std'     => 'disable',
+			'std'               => 'disable',
 			'sanitize_callback' => [ $this, 'sanitize_enabled_disabled' ],
 		];
 
 		$fields[] = [
-			'id'      => 'pojo_a11y_skip_to_content_link',
-			'title'   => __( 'Skip to Content link', 'pojo-accessibility' ),
-			'type'    => self::FIELD_SELECT,
-			'desc'    => __( 'Add skip to content link when using keyboard.', 'pojo-accessibility' ),
-			'options' => [
+			'id'                => 'pojo_a11y_skip_to_content_link',
+			'title'             => __( 'Skip to Content link', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'desc'              => __( 'Add skip to content link when using keyboard.', 'pojo-accessibility' ),
+			'options'           => [
 				'enable'  => __( 'Enable', 'pojo-accessibility' ),
 				'disable' => __( 'Disable', 'pojo-accessibility' ),
 			],
-			'std'     => 'enable',
+			'std'               => 'enable',
 			'sanitize_callback' => [ $this, 'sanitize_enabled_disabled' ],
 		];
 
 		$fields[] = [
-			'id'          => 'pojo_a11y_skip_to_content_link_element_id',
-			'title'       => __( 'Skip to Content Element ID', 'pojo-accessibility' ),
-			'placeholder' => 'content',
-			'type'        => self::FIELD_TEXT,
-			'std'         => 'content',
+			'id'                => 'pojo_a11y_skip_to_content_link_element_id',
+			'title'             => __( 'Skip to Content Element ID', 'pojo-accessibility' ),
+			'placeholder'       => 'content',
+			'type'              => self::FIELD_TEXT,
+			'std'               => 'content',
 			'sanitize_callback' => 'sanitize_text_field',
 		];
 
 		$fields[] = [
-			'id'      => 'pojo_a11y_remove_link_target',
-			'title'   => __( 'Remove target attribute from links', 'pojo-accessibility' ),
-			'type'    => self::FIELD_SELECT,
-			'desc'    => __( 'This option will reset all your target links to open in the same window or tab.',
-				'pojo-accessibility' ),
-			'options' => [
+			'id'                => 'pojo_a11y_remove_link_target',
+			'title'             => __( 'Remove target attribute from links', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'desc'              => __(
+				'This option will reset all your target links to open in the same window or tab.',
+				'pojo-accessibility'
+			),
+			'options'           => [
 				'enable'  => __( 'Enable', 'pojo-accessibility' ),
 				'disable' => __( 'Disable', 'pojo-accessibility' ),
 			],
-			'std'     => 'disable',
+			'std'               => 'disable',
 			'sanitize_callback' => [ $this, 'sanitize_enabled_disabled' ],
 		];
 
 		$fields[] = [
-			'id'      => 'pojo_a11y_add_role_links',
-			'title'   => __( 'Add landmark roles to all links', 'pojo-accessibility' ),
-			'type'    => self::FIELD_SELECT,
-			'desc'    => __( 'This option will add <code>role="link"</code> to all links on the page.', 'pojo-accessibility' ),
-			'options' => [
+			'id'                => 'pojo_a11y_add_role_links',
+			'title'             => __( 'Add landmark roles to all links', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'desc'              => __( 'This option will add <code>role="link"</code> to all links on the page.', 'pojo-accessibility' ),
+			'options'           => [
 				'enable'  => __( 'Enable', 'pojo-accessibility' ),
 				'disable' => __( 'Disable', 'pojo-accessibility' ),
 			],
-			'std'     => 'enable',
+			'std'               => 'enable',
 			'sanitize_callback' => [ $this, 'sanitize_enabled_disabled' ],
 		];
 
 		$fields[] = [
-			'id'      => 'pojo_a11y_save',
-			'title'   => __( 'Sitewide Accessibility', 'pojo-accessibility' ),
-			'desc'    => __( 'Consistent accessibility throughout your site visit. Site remembers you and stays accessible.', 'pojo-accessibility' ),
-			'type'    => self::FIELD_SELECT,
-			'options' => [
+			'id'                => 'pojo_a11y_save',
+			'title'             => __( 'Sitewide Accessibility', 'pojo-accessibility' ),
+			'desc'              => __( 'Consistent accessibility throughout your site visit. Site remembers you and stays accessible.', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'options'           => [
 				'enable'  => __( 'Enable', 'pojo-accessibility' ),
 				'disable' => __( 'Disable', 'pojo-accessibility' ),
 			],
-			'std'     => 'enable',
+			'std'               => 'enable',
 			'sanitize_callback' => [ $this, 'sanitize_enabled_disabled' ],
 		];
 
 		$fields[] = [
-			'id'      => 'pojo_a11y_color_text_or_picker',
-			'title'   => __( 'Color Mode', 'pojo-accessibility' ),
-			'desc'    => __( 'How would you like to define colors in the customiser?', 'pojo-accessibility' ),
-			'type'    => self::FIELD_SELECT,
-			'options' => [
-				'color'  => __( 'Color Picker', 'pojo-accessibility' ),
-				'text' => __( 'Text Field', 'pojo-accessibility' ),
+			'id'                => 'pojo_a11y_color_text_or_picker',
+			'title'             => __( 'Color Mode', 'pojo-accessibility' ),
+			'desc'              => __( 'How would you like to define colors in the customiser?', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'options'           => [
+				'color' => __( 'Color Picker', 'pojo-accessibility' ),
+				'text'  => __( 'Text Field', 'pojo-accessibility' ),
 			],
-			'std'     => 'color',
+			'std'               => 'color',
 			'sanitize_callback' => [ $this, 'sanitize_color_or_text' ],
 		];
 
 		$fields[] = [
-			'id'      => 'pojo_a11y_save_expiration',
-			'title'   => __( 'Remember user for', 'pojo-accessibility' ),
-			'type'    => self::FIELD_SELECT,
-			'desc'    => __( 'Define how long your toolbar settings will be remembered', 'pojo-accessibility' ),
-			'options' => [
+			'id'                => 'pojo_a11y_save_expiration',
+			'title'             => __( 'Remember user for', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'desc'              => __( 'Define how long your toolbar settings will be remembered', 'pojo-accessibility' ),
+			'options'           => [
 				'1'   => __( '1 Hour', 'pojo-accessibility' ),
 				'6'   => __( '6 Hours', 'pojo-accessibility' ),
 				'12'  => __( '12 Hours', 'pojo-accessibility' ),
@@ -456,7 +459,7 @@ class Pojo_A11y_Settings {
 				'168' => __( '1 Week', 'pojo-accessibility' ),
 				'720' => __( '1 Month', 'pojo-accessibility' ),
 			],
-			'std'     => '12',
+			'std'               => '12',
 			'sanitize_callback' => [ $this, 'sanitize_expiration' ],
 		];
 
@@ -502,10 +505,13 @@ class Pojo_A11y_Settings {
 	}
 
 	public function add_settings_section( $args = [] ) {
-		$args = wp_parse_args( $args, [
-			'id'    => '',
-			'title' => '',
-		] );
+		$args = wp_parse_args(
+			$args,
+			[
+				'id'    => '',
+				'title' => '',
+			]
+		);
 
 		foreach ( $this->_sections as $section ) {
 			if ( $args['id'] !== $section['id'] ) {
@@ -524,11 +530,14 @@ class Pojo_A11y_Settings {
 			return;
 		}
 
-		$args = wp_parse_args( $args, [
-			'id'   => '',
-			'std'  => '',
-			'type' => self::FIELD_TEXT,
-		] );
+		$args = wp_parse_args(
+			$args,
+			[
+				'id'   => '',
+				'std'  => '',
+				'type' => self::FIELD_TEXT,
+			]
+		);
 
 		if ( empty( $args['id'] ) || empty( $args['type'] ) ) {
 			return;
@@ -554,9 +563,11 @@ class Pojo_A11y_Settings {
 		<select id="<?php echo $field['id']; ?>" name="<?php echo $field['id']; ?>">
 			<?php echo implode( '', $options ); ?>
 		</select>
-		<?php if ( ! empty( $field['sub_desc'] ) ) {
+		<?php
+		if ( ! empty( $field['sub_desc'] ) ) {
 			echo $field['sub_desc'];
-		} ?>
+		}
+		?>
 		<?php if ( ! empty( $field['desc'] ) ) : ?>
 			<p class="description"><?php echo $field['desc']; ?></p>
 		<?php endif; ?>
@@ -569,11 +580,21 @@ class Pojo_A11y_Settings {
 		}
 		?>
 		<input type="text" class="<?php echo implode( ' ', $field['classes'] ); ?>" id="<?php echo $field['id']; ?>"
-			   name="<?php echo $field['id']; ?>" value="<?php echo esc_attr( get_option( $field['id'],
-			$field['std'] ) ); ?>"<?php echo ! empty( $field['placeholder'] ) ? ' placeholder="' . $field['placeholder'] . '"' : ''; ?> />
-		<?php if ( ! empty( $field['sub_desc'] ) ) {
+				name="<?php echo $field['id']; ?>" value="
+				<?php
+				echo esc_attr(
+					get_option(
+						$field['id'],
+						$field['std']
+					)
+				);
+				?>
+			"<?php echo ! empty( $field['placeholder'] ) ? ' placeholder="' . $field['placeholder'] . '"' : ''; ?> />
+		<?php
+		if ( ! empty( $field['sub_desc'] ) ) {
 			echo $field['sub_desc'];
-		} ?>
+		}
+		?>
 		<?php if ( ! empty( $field['desc'] ) ) : ?>
 			<p class="description"><?php echo $field['desc']; ?></p>
 		<?php endif; ?>
@@ -635,7 +656,7 @@ class Pojo_A11y_Settings {
 
 		return in_array( $input, [ 'enable', 'disable' ] ) ? $input : '';
 	}
-	
+
 	public function sanitize_color_or_text( $input ) {
 		if ( empty( $input ) ) {
 			return $input;
@@ -643,7 +664,7 @@ class Pojo_A11y_Settings {
 
 		return in_array( $input, [ 'color', 'text' ] ) ? $input : 'color';
 	}
-	
+
 	public function sanitize_expiration( $input ) {
 		if ( empty( $input ) ) {
 			$input = [];
@@ -725,12 +746,18 @@ class Pojo_A11y_Settings {
 
 	public function plugin_action_links( $links, $plugin_file ) {
 		if ( POJO_A11Y_BASE === $plugin_file ) {
-			$settings   = '<a href="' . $this->get_admin_url( 'general' ) . '" aria-label="' . esc_attr__( 'Set Accessibility settings',
-					'pojo-accessibility' ) . '">' . __( 'Settings', 'pojo-accessibility' ) . '</a>';
-			$toolbar    = '<a href="' . $this->get_admin_url( 'toolbar' ) . '" aria-label="' . esc_attr__( 'Set Accessibility Toolbar Settings',
-					'pojo-accessibility' ) . '">' . __( 'Toolbar', 'pojo-accessibility' ) . '</a>';
-			$customizer = '<a href="' . $this->get_admin_url( 'customizer' ) . '" aria-label="' . esc_attr__( 'Customize Toolbar',
-					'pojo-accessibility' ) . '" target="_blank">' . __( 'Customize', 'pojo-accessibility' ) . '</a>';
+			$settings   = '<a href="' . $this->get_admin_url( 'general' ) . '" aria-label="' . esc_attr__(
+				'Set Accessibility settings',
+				'pojo-accessibility'
+			) . '">' . __( 'Settings', 'pojo-accessibility' ) . '</a>';
+			$toolbar    = '<a href="' . $this->get_admin_url( 'toolbar' ) . '" aria-label="' . esc_attr__(
+				'Set Accessibility Toolbar Settings',
+				'pojo-accessibility'
+			) . '">' . __( 'Toolbar', 'pojo-accessibility' ) . '</a>';
+			$customizer = '<a href="' . $this->get_admin_url( 'customizer' ) . '" aria-label="' . esc_attr__(
+				'Customize Toolbar',
+				'pojo-accessibility'
+			) . '" target="_blank">' . __( 'Customize', 'pojo-accessibility' ) . '</a>';
 			array_unshift( $links, $customizer );
 			array_unshift( $links, $toolbar );
 			array_unshift( $links, $settings );
@@ -776,9 +803,9 @@ class Pojo_A11y_Settings {
 	}
 
 	public function __construct() {
-		$this->_page_title = __( 'One Click Accessibility', 'pojo-accessibility' );
+		$this->_page_title      = __( 'One Click Accessibility', 'pojo-accessibility' );
 		$this->_page_menu_title = __( 'One Click Accessibility', 'pojo-accessibility' );
-		$this->_menu_parent = 'themes.php';
+		$this->_menu_parent     = 'themes.php';
 
 		add_action( 'admin_menu', array( &$this, 'admin_menu' ), 20 );
 		add_action( 'admin_init', array( &$this, 'admin_init' ), 20 );

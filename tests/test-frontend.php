@@ -10,13 +10,16 @@ class Pojo_A11y_Test_Frontend extends WP_UnitTestCase {
 	public function set_up() {
 		parent::set_up();
 		$this->frontend = Pojo_Accessibility::$instance->frontend;
-		
+
 		// Set up default customizer options to prevent errors in print_toolbar()
-		update_option( POJO_A11Y_CUSTOMIZER_OPTIONS, array(
-			'a11y_toolbar_position' => 'left',
-			'a11y_toolbar_width' => '180px',
-			'a11y_toolbar_icon' => 'one-click',
-		) );
+		update_option(
+			POJO_A11Y_CUSTOMIZER_OPTIONS,
+			array(
+				'a11y_toolbar_position' => 'left',
+				'a11y_toolbar_width'    => '180px',
+				'a11y_toolbar_icon'     => 'one-click',
+			)
+		);
 	}
 
 	/**
@@ -88,12 +91,12 @@ class Pojo_A11y_Test_Frontend extends WP_UnitTestCase {
 		$script = wp_scripts()->query( 'pojo-a11y' );
 		$this->assertNotEmpty( $script, 'Script pojo-a11y should be registered' );
 		$this->assertTrue( is_object( $script ), 'Script should be an object' );
-		
+
 		// Check dependencies if the object has them
 		if ( isset( $script->deps ) ) {
 			$this->assertContains( 'jquery', $script->deps );
 		}
-		
+
 		// Check that the source contains the expected filename
 		if ( isset( $script->src ) ) {
 			$this->assertStringContainsString( 'oneclickaccessibility', $script->src );
@@ -108,7 +111,7 @@ class Pojo_A11y_Test_Frontend extends WP_UnitTestCase {
 		// Check that the style was registered
 		$style = wp_styles()->query( 'pojo-a11y' );
 		$this->assertNotEmpty( $style, 'Style pojo-a11y should be registered' );
-		
+
 		if ( isset( $style->src ) ) {
 			$this->assertStringContainsString( 'oneclickaccessibility', $style->src );
 			$expected_suffix = POJO_A11Y_DEVELOPMENT_MODE ? '.dev' : '.min';

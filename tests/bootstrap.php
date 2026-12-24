@@ -24,9 +24,9 @@ if ( ! file_exists( $_tests_dir . '/includes/functions.php' ) ) {
 		list( $_db_host ) = explode( ':', $_db_host, 2 );
 	}
 
-	$_db_user = getenv( 'WORDPRESS_DB_USER' ) ? getenv( 'WORDPRESS_DB_USER' ) : 'root';
-	$_db_pass = getenv( 'WORDPRESS_DB_PASSWORD' ) ? getenv( 'WORDPRESS_DB_PASSWORD' ) : '';
-	$_db_name = getenv( 'WP_TESTS_DB_NAME' ) ? getenv( 'WP_TESTS_DB_NAME' ) : 'wordpress_test';
+	$_db_user    = getenv( 'WORDPRESS_DB_USER' ) ? getenv( 'WORDPRESS_DB_USER' ) : 'root';
+	$_db_pass    = getenv( 'WORDPRESS_DB_PASSWORD' ) ? getenv( 'WORDPRESS_DB_PASSWORD' ) : '';
+	$_db_name    = getenv( 'WP_TESTS_DB_NAME' ) ? getenv( 'WP_TESTS_DB_NAME' ) : 'wordpress_test';
 	$_wp_version = getenv( 'WP_VERSION' ) ? getenv( 'WP_VERSION' ) : 'latest';
 
 	$_script = dirname( __DIR__ ) . '/bin/install-wp-tests.sh';
@@ -71,7 +71,7 @@ require_once $_tests_dir . '/includes/functions.php';
 
 tests_add_filter(
 	'muplugins_loaded',
-	function() {
+	function () {
 		// Manually load plugin
 		require dirname( __DIR__ ) . '/' . PLUGIN_FILE;
 	}

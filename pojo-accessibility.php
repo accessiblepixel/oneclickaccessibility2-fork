@@ -16,7 +16,7 @@
  * Text Domain:       oneclickaccessibility-2-fork
  * Domain Path:       /languages/
  */
-if ( ! defined( 'ABSPATH' ) ) { 
+if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
 
@@ -113,22 +113,22 @@ final class Pojo_Accessibility {
 	}
 
 	public function bootstrap() {
-		require( 'includes/pojo-a11y-frontend.php' );
-		require( 'includes/pojo-a11y-customizer.php' );
-		require( 'includes/pojo-a11y-settings.php' );
-		require( 'includes/pojo-a11y-admin-ui.php' );
+		require 'includes/pojo-a11y-frontend.php';
+		require 'includes/pojo-a11y-customizer.php';
+		require 'includes/pojo-a11y-settings.php';
+		require 'includes/pojo-a11y-admin-ui.php';
 
 		$this->frontend   = new Pojo_A11y_Frontend();
 		$this->customizer = new Pojo_A11y_Customizer();
-		$this->settings = new Pojo_A11y_Settings();
-		$this->admin_ui = new Pojo_A11y_Admin_UI();
+		$this->settings   = new Pojo_A11y_Settings();
+		$this->admin_ui   = new Pojo_A11y_Admin_UI();
 	}
 
 	public function backwards_compatibility() {
 		if ( false === get_option( POJO_A11Y_CUSTOMIZER_OPTIONS, false ) ) {
 			$customizer_fields = $this->customizer->get_customizer_fields();
-			$options = [];
-			$mods = get_theme_mods();
+			$options           = [];
+			$mods              = get_theme_mods();
 			foreach ( $customizer_fields as $field ) {
 				if ( isset( $mods[ $field['id'] ] ) ) {
 					$options[ $field['id'] ] = $mods[ $field['id'] ];
@@ -141,7 +141,7 @@ final class Pojo_Accessibility {
 	}
 
 	public function add_elementor_support() {
-		require( 'includes/pojo-a11y-elementor.php' );
+		require 'includes/pojo-a11y-elementor.php';
 
 		new Pojo_A11y_Elementor();
 	}
@@ -172,7 +172,6 @@ final class Pojo_Accessibility {
 
 		add_action( 'elementor/init', [ $this, 'add_elementor_support' ] );
 	}
-
 }
 
 Pojo_Accessibility::instance();

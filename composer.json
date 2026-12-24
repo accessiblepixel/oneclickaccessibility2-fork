@@ -21,7 +21,8 @@
 	"scripts": {
 		"test": "phpunit",
 		"test:unit": "phpunit --testsuite unit",
-		"lint": "phpcs --extensions=php --standard=WordPress ."
+		"lint": "phpcs -d memory_limit=512M",
+		"lint:fix": "phpcbf -d memory_limit=512M"
 	},
 	"config": {
 		"allow-plugins": {

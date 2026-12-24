@@ -9,8 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Pojo_A11y_Admin_UI {
 
 	const SETTINGS_SLUG = 'toplevel_page_accessibility-settings';
-	const TOOLBAR_SLUG = 'accessibility_page_accessibility-toolbar';
-	
+	const TOOLBAR_SLUG  = 'accessibility_page_accessibility-toolbar';
+
 
 	public function admin_footer_text( $footer_text ) {
 		$current_screen = get_current_screen();
