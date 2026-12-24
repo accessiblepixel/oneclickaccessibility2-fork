@@ -111,7 +111,7 @@
 /* Media Queries */
 /* ------------- */
 
-@media (prefers-reduced-motion) {
+@media (prefers-reduced-motion: reduce) {
     #pojo-a11y-toolbar.pojo-a11y-toolbar-right,
     #pojo-a11y-toolbar.pojo-a11y-toolbar-left {
         transition: none;
@@ -180,11 +180,9 @@
 html.pojo-a11y-grayscale {
     filter: grayscale(100%);
     -webkit-filter: grayscale(100%);
-    -webkit-filter: grayscale(1);
     -moz-filter: grayscale(100%);
     -ms-filter: grayscale(100%);
     -o-filter: grayscale(100%);
-    filter: gray;
 }
 
 /* ------------- */

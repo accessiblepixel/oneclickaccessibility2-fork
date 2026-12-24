@@ -426,7 +426,7 @@ class Pojo_A11y_Customizer {
 		$css            = wp_strip_all_tags( $css );
 		$this->css_code = wp_strip_all_tags( $this->css_code );
 
-		echo '<style ' . esc_attr( $type_attr ). '>' . $css . $this->css_code . '</style>';
+		echo '<style ' . esc_attr( $type_attr ) . '>' . $css . $this->css_code . '</style>';
 	}
 
 	public function __construct() {
