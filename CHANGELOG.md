@@ -1,6 +1,6 @@
 ## Changelog
 
-#### 2.3.x - 2026-11-08
+#### 2.3.0 - 2026-12-24
 
 **This release will be a major update, that might break styles. Please test before deploying.**
 
@@ -39,12 +39,11 @@ If you have any ideas on improvements, issues and pull requests are open and are
 
 #### 2.2.3 - 2025-09-20
 * **Improved:** Control maximum zoom levels on site, thanks to [e#103](https://github.com/elementor/one-click-accessibility/pull/103) by @vishal-neochrome
-* New: Added new Visual Handicap SVG graphic option, thanks to [e#92](https://github.com/elementor/one-click-accessibility/pull/92) and [#94](https://github.com/elementor/one-click-accessibility/pull/94) - with a bit of fix up - thanks @T-I-G-I
+* **New:** Added new Visual Handicap SVG graphic option, thanks to [e#92](https://github.com/elementor/one-click-accessibility/pull/92) and [#94](https://github.com/elementor/one-click-accessibility/pull/94) - with a bit of fix up - thanks @T-I-G-I
 * **Improved:** Improved support for HTML5 and fixing some issues with validation, thanks to [e#55](https://github.com/elementor/one-click-accessibility/pull/55) and [e#56](https://github.com/elementor/one-click-accessibility/pull/56) thanks @julego
 
 #### 2.2.2 - 2025-09-20
 * **Fix::** Grayscale mode is now working correctly, thanks to ivcreative leaving a pull request [e#39](https://github.com/elementor/one-click-accessibility/pull/63) thank you for the fixes and thank you to @rainbowforgedev for getting me to check old pull requests that got closed as "deprecated" on Elementor's repo =D
-
 
 #### 2.2.1 - 2025-09-13
 * **Improved:** Removed nag to install Elementor plugin when activating One Click Accessibility for the first time.
@@ -57,7 +56,7 @@ If you have any ideas on improvements, issues and pull requests are open and are
 * **Not tested:** I'm not sure what version of PHP is required. I tested it with PHP 8.2 and WordPress 6.8.1, so I updated the tested to version, but didn't touch the minimum or required PHP version.
 
 #### 2.1.0 - 2022-12-18
-* New: Added custom element ID for "Skip Content" link ([e#35](https://github.com/elementor/one-click-accessibility/issues/35)), ([e#36](https://github.com/elementor/one-click-accessibility/issues/36))
+* **New**: Added custom element ID for "Skip Content" link ([e#35](https://github.com/elementor/one-click-accessibility/issues/35)), ([e#36](https://github.com/elementor/one-click-accessibility/issues/36))
 * **Tweak:** Added title for all SVG icons ([e#30](https://github.com/elementor/one-click-accessibility/issues/35))
 * **Tweak:** Add `role="button"` to the toggle ([e#57](https://github.com/elementor/one-click-accessibility/issues/57))
 * **Tweak:** Changed the default icon to "One Click"

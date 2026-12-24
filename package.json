@@ -4,10 +4,16 @@
 	"description": "One Click Accessibility 2 Fork - WordPress accessibility plugin",
 	"scripts": {
 		"build": "node build.js",
-		"test": "phpunit"
+		"test": "phpunit",
+		"test:js": "vitest run",
+		"test:js:watch": "vitest"
 	},
 	"devDependencies": {
+		"@vitest/coverage-v8": "^1.6.0",
 		"esbuild": "^0.20.0",
-		"lightningcss": "^1.24.0"
+		"jsdom": "^24.0.0",
+		"jquery": "^3.7.0",
+		"lightningcss": "^1.24.0",
+		"vitest": "^1.6.0"
 	}
 }
