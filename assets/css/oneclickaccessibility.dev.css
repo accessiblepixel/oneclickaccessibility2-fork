@@ -489,6 +489,24 @@ html.pojo-a11y-light-background *:not(
 }
 
 /* (Basic) Support for WaveformPlayer in Light Background */
+
+/*
+ * Shadow --contrast INSIDE the player subtree only.
+ *
+ * Themes (e.g. GeneratePress-based ones) often theme the waveform player via
+ * `--wfp-text-color: var(--contrast)` and embed marker colours as inline
+ * `background-color: var(--contrast)` from data-markers. When --contrast is
+ * only defined inside @media (prefers-color-scheme: dark), an OS in dark mode
+ * keeps it #fff even when the toolbar forces a light background — white markers
+ * on white. Overriding --contrast globally on <html> would risk white-on-white
+ * elsewhere, so we scope the shadow to .waveform-player only. Custom properties
+ * inherit, so everything inside the player that uses var(--contrast) resolves
+ * to the dark value; the rest of the site is untouched.
+ */
+html.pojo-a11y-light-background .waveform-player {
+    --contrast: #000;
+}
+
 html.pojo-a11y-light-background .waveform-player,
 html.pojo-a11y-light-background .waveform-player * {
     --wfp-accent: #005fcc;
@@ -499,8 +517,19 @@ html.pojo-a11y-light-background .waveform-player * {
     --wfp-btn-artwork-scrim: rgba(0, 0, 0, 0.7);
 }
 
-html.pojo-a11y-light-background .waveform-marker {
+/*
+ * Fallback for markers: if a theme resolves --contrast before our shadow
+ * applies (or bakes the value into a non-inheriting context), force the
+ * marker dot colours directly. Markers are <button> elements whose dot is
+ * painted via background-color, so cover both colour channels.
+ */
+html.pojo-a11y-light-background .waveform-marker,
+html.pojo-a11y-light-background .waveform-marker * {
     color: #000 !important;
+    background-color: #000 !important;
+    border-color: #000 !important;
+    fill: #000 !important;
+    stroke: #000 !important;
 }
 
 html.pojo-a11y-light-background div#gmap,
