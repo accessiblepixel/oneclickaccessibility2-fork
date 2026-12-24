@@ -385,7 +385,7 @@ function bundle(options) {
 	const distDir = path.join(ROOT, 'dist');
 	const stagingDir = path.join(distDir, '.staging');
 	const pluginDir = path.join(stagingDir, 'oneclickaccessibility');
-	const zipPath = path.join(distDir, 'oneclickaccessibility-' + version + '.zip');
+	const zipPath = path.join(distDir, 'oneclickaccessibility2-fork-v' + version + '.zip');
 
 	// Clean dist/ and recreate the staging area.
 	fs.rmSync(distDir, { recursive: true, force: true });
@@ -414,7 +414,7 @@ function bundle(options) {
 	// Verify.
 	verifyBundle(zipPath);
 
-	console.log('✓ Bundled dist/oneclickaccessibility-v' + version + '.zip');
+	console.log('✓ Bundled dist/oneclickaccessibility2-fork-v' + version + '.zip');
 }
 
 // ---------------------------------------------------------------------------
