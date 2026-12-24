@@ -20,8 +20,11 @@ If you find you’re using this, please tell your friends to consider using the 
 == Changelog ==
 = 2.3.0 - 2026-12-24 =
 
+* **Improved**: Added a sanitizer for "Toolbar Popout Size" to bind it to 80-300 px #26
+* **Fix**: Enlarged text no longer widens the page and pushes the fixed toolbar off-screen. When text is enlarged, `<pre>`/`<code>` blocks now wrap long lines (`white-space: pre-wrap`), all elements may break over-long unbreakable strings (`overflow-wrap: anywhere`), and any residual horizontal overflow is clipped (`overflow-x: clip`) instead of creating a scrollbar that displaces the toolbar's fixed positioning reference.
 * **Fix** Hopefully fixes #27 and Light Background with waveform player, and the active link colour within the toolbar when using 'light background' #27
 * **New:** Toolbar will close when clicking/tapping on something that's not the toolbar, and there's a background overlay to prevent accidentally tapping something on mobile while the toolbar is open. e#60
+* **Improved:** Toolbar will now close with 'Smeary Taps' on touchscreen devices. #24
 * **New:** Update check functionality, meaning that even if we're never able to get listed in the WP Plugins site, people can one click upgrade again.
 * **Improved:** OpenDyslexic: Updated to latest version, and added the Bold/Italic/BoldItalic and Monospace versions.
 * **Improved:** CSS: vastly reduced and optimised. Using a global selector used to be slow, but now browsers handle it fine, and it makes maintenance easier for me.
@@ -54,7 +57,7 @@ If you find you’re using this, please tell your friends to consider using the 
 = 2.2.3 - 2025-09-20 =
 
 * **Improved:** Control maximum zoom levels on site, thanks to e#103 by @vishal-neochrome
-* New: Added new Visual Handicap SVG graphic option, thanks to e#92 and #94 - with a bit of fix up - thanks @T-I-G-I
+* **New:** Added new Visual Handicap SVG graphic option, thanks to e#92 and #94 - with a bit of fix up - thanks @T-I-G-I
 * **Improved:** Improved support for HTML5 and fixing some issues with validation, thanks to e#55 and e#56 thanks @julego
 
 = 2.2.2 - 2025-09-20 =
@@ -74,7 +77,7 @@ If you find you’re using this, please tell your friends to consider using the 
 
 = 2.1.0 - 2022-12-18 =
 
-* New: Added custom element ID for "Skip Content" link (e#35), (e#36)
+* **New**: Added custom element ID for "Skip Content" link (e#35), (e#36)
 * **Tweak:** Added title for all SVG icons (e#30)
 * **Tweak:** Add `role="button"` to the toggle (e#57)
 * **Tweak:** Changed the default icon to "One Click"

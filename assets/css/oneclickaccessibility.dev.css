@@ -201,6 +201,7 @@ html.pojo-a11y-high-contrast *:not(
     .waveform-player, .waveform-player *) {
     /* FIXME: not(img) was here but isn't working */
     box-shadow: none !important;
+    appearance:  none !important;
     -moz-appearance: none !important;
     -moz-user-select: text !important;
     -webkit-user-select: text !important;
@@ -291,6 +292,7 @@ html.pojo-a11y-high-contrast input[type=submit] {
 }
 
 html.pojo-a11y-high-contrast select {
+    appearance: listbox !important;
     -webkit-appearance: listbox !important;
     background: #600060 !important;
     background-color: #600060 !important;
@@ -321,6 +323,7 @@ html.pojo-a11y-high-contrast input[type=reset] {
 }
 
 html.pojo-a11y-high-contrast input[type=search] {
+    appearance: textfield !important;
     -webkit-appearance: textfield !important;
 }
 
@@ -382,6 +385,7 @@ html.pojo-a11y-negative-contrast *:not(
     #pojo-a11y-toolbar-tap-target, 
     .waveform-player, .waveform-player *) {
     box-shadow: none !important;
+    appearance: none !important;
     -moz-appearance: none !important;
     -moz-user-select: text !important;
     -webkit-user-select: text !important;
@@ -525,7 +529,41 @@ body.pojo-a11y-font-reset h5 {
 }
 
 body.pojo-a11y-font-reset h6 {
-    font-size: 1.05em !important; 
+    font-size: 1.05em !important;
+}
+
+/* -------- */
+/* Overflow */
+/* -------- */
+/*
+ * When text is enlarged, elements that can't wrap by default (e.g. <pre>
+ * blocks, long unbroken URLs, nowrap text) can become wider than the
+ * viewport. The resulting horizontal scrollbar shrinks the reference
+ * rectangle that "position: fixed" resolves against, which can push the
+ * toolbar off the page.
+ *
+ * Primary fix: allow these elements to break long words while text is
+ * enlarged, so the document never widens in the first place.
+ */
+body.pojo-a11y-font-reset pre,
+body.pojo-a11y-font-reset code {
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere !important;
+}
+
+body.pojo-a11y-font-reset * {
+    overflow-wrap: anywhere;
+}
+
+/*
+ * Fallback: if a theme rule still forces a non-wrapping element wider than
+ * the viewport, clip the residual horizontal overflow instead of letting it
+ * scroll. "clip" is used rather than "hidden" because "hidden" creates a
+ * scroll container, which can itself break "position: fixed" descendants.
+ */
+html:has(body.pojo-a11y-font-reset),
+body.pojo-a11y-font-reset {
+    overflow-x: clip;
 }
 
 /* Font Sizes */
