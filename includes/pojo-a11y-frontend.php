@@ -38,15 +38,15 @@ final class Pojo_A11y_Frontend {
 			'pojo-a11y',
 			POJO_A11Y_ASSETS_URL . 'js/oneclickaccessibility' . $asset_suffix . '.js',
 			[ 'jquery' ],
-			'2.3.0',
+			POJO_A11Y_VERSION,
 			true
 		);
-
+	
 		wp_register_style(
 			'pojo-a11y',
 			POJO_A11Y_ASSETS_URL . 'css/oneclickaccessibility' . $asset_suffix . '.css',
 			[],
-			'2.3.0'
+			POJO_A11Y_VERSION
 		);
 
 		wp_enqueue_script( 'pojo-a11y' );

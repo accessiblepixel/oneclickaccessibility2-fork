@@ -1,7 +1,7 @@
 /*!
  * @author: One Click Accessibility 2 Fork
- * @version: 2.3.x?
- * @modified: 2026-10-31
+ * @version: 2.3.0
+ * @modified: 2026-12-24
  */
 /* global jQuery, PojoA11yOptions */
 

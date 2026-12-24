@@ -33,6 +33,11 @@ if ( ! defined( 'POJO_A11Y_DEVELOPMENT_MODE' ) ) {
 	define( 'POJO_A11Y_DEVELOPMENT_MODE', false );
 }
 
+if ( ! defined( 'POJO_A11Y_VERSION' ) ) {
+	$pojo_a11y_meta = get_file_data( __FILE__, [ 'Version' => 'Version' ] );
+	define( 'POJO_A11Y_VERSION', $pojo_a11y_meta['Version'] );
+}
+
 define( 'POJO_A11Y__FILE__', __FILE__ );
 define( 'POJO_A11Y_BASE', plugin_basename( POJO_A11Y__FILE__ ) );
 define( 'POJO_A11Y_URL', plugins_url( '/', POJO_A11Y__FILE__ ) );
