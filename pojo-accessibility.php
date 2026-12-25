@@ -11,17 +11,31 @@
  * Author URI:        https://jcx.life
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Update URI:        https://jcx.life/oneclickaccessibility-2-fork
- * Text Domain:       oneclickaccessibility-2-fork
+ * Text Domain:       pojo-accessibility
  * Domain Path:       /languages/
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly
 }
 
-
 use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
-require_once 'modules/plugin-update-checker/plugin-update-checker.php';
+
+// Load the bundled Plugin Update Checker library. If it is missing or fails
+// to load (broken deploy, partial zip, PHP too old for the bundled code),
+// the plugin keeps working — only the automatic update check is disabled
+// (see setup_update_checker(), which degrades gracefully).
+$pojo_a11y_updater_file = __DIR__ . '/modules/plugin-update-checker/plugin-update-checker.php';
+if ( is_readable( $pojo_a11y_updater_file ) ) {
+	require_once $pojo_a11y_updater_file;
+	unset( $pojo_a11y_updater_file );
+}
+
+// Fallback version used if the plugin header cannot be read (e.g. get_file_data()
+// is unavailable, as in bare PHPUnit or other non-WordPress contexts). Keep in
+// sync with the "Version:" header above; "node release.js check" catches drift.
+if ( ! defined( 'POJO_A11Y_VERSION_FALLBACK' ) ) {
+	define( 'POJO_A11Y_VERSION_FALLBACK', '2.3.0' );
+}
 
 // Development mode can be enabled from wp-config.php by defining:
 // define( 'POJO_A11Y_DEVELOPMENT_MODE', true );
@@ -33,8 +47,20 @@ if ( ! defined( 'POJO_A11Y_DEVELOPMENT_MODE' ) ) {
 }
 
 if ( ! defined( 'POJO_A11Y_VERSION' ) ) {
-	$pojo_a11y_meta = get_file_data( __FILE__, [ 'Version' => 'Version' ] );
-	define( 'POJO_A11Y_VERSION', $pojo_a11y_meta['Version'] );
+	$pojo_a11y_ver = POJO_A11Y_VERSION_FALLBACK;
+
+	// get_file_data() is a WordPress function; it may be unavailable in bare
+	// PHPUnit or other non-WordPress contexts. Degrade to the fallback rather
+	// than fatal.
+	if ( function_exists( 'get_file_data' ) ) {
+		$pojo_a11y_meta = get_file_data( __FILE__, [ 'Version' => 'Version' ] );
+		if ( ! empty( $pojo_a11y_meta['Version'] ) ) {
+			$pojo_a11y_ver = $pojo_a11y_meta['Version'];
+		}
+	}
+
+	define( 'POJO_A11Y_VERSION', $pojo_a11y_ver );
+	unset( $pojo_a11y_ver, $pojo_a11y_meta );
 }
 
 define( 'POJO_A11Y__FILE__', __FILE__ );
@@ -124,6 +150,13 @@ final class Pojo_Accessibility {
 	}
 
 	public function backwards_compatibility() {
+		// The customizer is instantiated during bootstrap() on "init". Guard
+		// against it being unavailable (e.g. bootstrap never ran) so a
+		// migration can never fatal the admin.
+		if ( ! $this->customizer instanceof Pojo_A11y_Customizer ) {
+			return;
+		}
+
 		if ( false === get_option( POJO_A11Y_CUSTOMIZER_OPTIONS, false ) ) {
 			$customizer_fields = $this->customizer->get_customizer_fields();
 			$options           = [];
@@ -139,14 +172,15 @@ final class Pojo_Accessibility {
 		}
 	}
 
-	public function add_elementor_support() {
-		require 'includes/pojo-a11y-elementor.php';
-
-		new Pojo_A11y_Elementor();
-	}
-
 	public function setup_update_checker() {
-		$myUpdateChecker = PucFactory::buildUpdateChecker(
+		// Graceful degradation: if the bundled updater module is missing
+		// (broken deploy, partial zip) or WordPress is too old to load it,
+		// skip the update check rather than fataling the whole plugin.
+		if ( ! class_exists( 'YahnisElsts\PluginUpdateChecker\v5\PucFactory' ) ) {
+			return;
+		}
+
+		$update_checker = PucFactory::buildUpdateChecker(
 			'https://github.com/accessiblepixel/oneclickaccessibility2-fork/',
 			POJO_A11Y__FILE__,
 			'oneclickaccessibility'
@@ -154,12 +188,12 @@ final class Pojo_Accessibility {
 
 		if ( POJO_A11Y_DEVELOPMENT_MODE ) {
 			// Development channel: track the "dev" branch.
-			$myUpdateChecker->setBranch( 'dev' );
+			$update_checker->setBranch( 'dev' );
 		} else {
 			// Release channel: use GitHub releases/tags and prefer
 			// release assets (attached zip files) over auto-generated
 			// source archives.
-			$myUpdateChecker->getVcsApi()->enableReleaseAssets( '/\.zip($|[?&#])/i' );
+			$update_checker->getVcsApi()->enableReleaseAssets( '/\.zip($|[?&#])/i' );
 		}
 	}
 
@@ -168,8 +202,6 @@ final class Pojo_Accessibility {
 		add_action( 'plugins_loaded', [ &$this, 'setup_update_checker' ] );
 		add_action( 'admin_init', [ &$this, 'backwards_compatibility' ] );
 		add_action( 'plugins_loaded', [ &$this, 'load_textdomain' ] );
-
-		add_action( 'elementor/init', [ $this, 'add_elementor_support' ] );
 	}
 }
 

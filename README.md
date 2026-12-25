@@ -125,6 +125,20 @@ In development mode:
 - Unminified assets (`oneclickaccessibility.dev.js` / `oneclickaccessibility.dev.css`) are loaded.
 - Automatic updates track the `dev` branch instead of GitHub releases.
 
+> **Note:** This is intended for development and local modification only. If you enable it in production, your site will serve unminified assets and track the `dev` branch for updates.
+
+#### Automatic Updates & WP-Cron
+
+The plugin checks for updates using the bundled [Plugin Update Checker](https://github.com/YahnisElsts/plugin-update-checker) library, which relies on the WordPress Cron system. If your site defines `DISABLE_WP_CRON` in `wp-config.php` (a common setup for high-traffic sites that run a real system crontab instead), update checks will only run when a site visitor triggers WordPress — they will **not** run on a schedule.
+
+To make sure update checks happen reliably on such sites, add a real cron job that hits your site's cron endpoint, e.g.:
+
+```
+*/30 * * * * curl -s https://example.com/wp-cron.php?doing_wp_cron >/dev/null 2>&1
+```
+
+If the bundled updater module is ever missing or fails to load (e.g. a partial deployment), the plugin degrades gracefully: the toolbar and all accessibility features keep working, only the automatic update check is disabled.
+
 #### Screenshots
 
 1. Accessibility Customizer
