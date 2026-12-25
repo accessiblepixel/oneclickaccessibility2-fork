@@ -128,6 +128,274 @@ describe('One Click Accessibility JS', () => {
 		});
 	});
 
+	describe('Tap target touch gestures', () => {
+		// jsdom does not implement Touch constructors, so build minimal
+		// touch-like objects the handlers only read changedTouches[0] and
+		// target from. Touch events are dispatched on document because the
+		// plugin binds document-level handlers that work whether the gesture
+		// lands on the overlay or on page content underneath.
+		function makeTouchEvent(type, x, y, target) {
+			const touch = { pageX: x, pageY: y };
+			// Mirror a real jQuery.Event wrapping a native touch event:
+			// originalEvent is the native-like object (with preventDefault),
+			// and trigger() copies props (including originalEvent) onto it.
+			const syntheticNative = {
+				changedTouches: [touch],
+				preventDefault() {}
+			};
+			const event = window.jQuery.Event(type, {
+				originalEvent: syntheticNative
+			});
+			// jQuery does not copy `target` from props; set it after creation.
+			event.target = target || document.body;
+			return event;
+		}
+
+		function trackPreventDefault(event) {
+			let prevented = false;
+			// Spy on the jQuery Event itself: jQuery's trigger() reuses the
+			// passed event object and calls its preventDefault(), which
+			// delegates to originalEvent.preventDefault(). Overriding the
+			// jQuery Event method is what handlers' event.preventDefault()
+			// calls resolve to under trigger().
+			event.preventDefault = () => { prevented = true; };
+			return () => prevented;
+		}
+
+		function openToolbar($) {
+			$('.pojo-a11y-toolbar-toggle-btn').trigger('click');
+		}
+
+		it('freezes page interaction on touchstart while the toolbar is open', async () => {
+			await initApp();
+			const $ = window.jQuery;
+
+			openToolbar($);
+
+			// Touch begins over page content (e.g. a link): the plugin must
+			// preventDefault so no synthetic click can activate it.
+			const event = makeTouchEvent('touchstart', 100, 400);
+			const wasPrevented = trackPreventDefault(event);
+
+			$(document).trigger(event);
+			expect(wasPrevented()).toBe(true);
+			// Toolbar must still be open: closing waits for tap vs swipe.
+			expect($('#pojo-a11y-toolbar').hasClass('pojo-a11y-toolbar-open')).toBe(true);
+		});
+
+		it('swallows the synthetic click after a tap so page content is not activated', async () => {
+			await initApp();
+			const $ = window.jQuery;
+
+			openToolbar($);
+			$(document).trigger(makeTouchEvent('touchstart', 100, 400));
+			$(document).trigger(makeTouchEvent('touchend', 100, 400));
+			expect($('#pojo-a11y-toolbar').hasClass('pojo-a11y-toolbar-open')).toBe(false);
+
+			// The browser may still emit a click for the tap it just ended. It
+			// must be cancelled outright rather than left to bubble to page
+			// handlers (a link under the dimmer would otherwise navigate).
+			const click = $.Event('click');
+			let prevented = false;
+			let stopped = false;
+			click.preventDefault = () => { prevented = true; };
+			click.stopImmediatePropagation = () => { stopped = true; };
+
+			$(document).trigger(click);
+
+			expect(prevented).toBe(true);
+			expect(stopped).toBe(true);
+		});
+
+		it('swallows the synthetic click after a sub-threshold drag', async () => {
+			await initApp();
+			const $ = window.jQuery;
+
+			openToolbar($);
+			$(document).trigger(makeTouchEvent('touchstart', 100, 400));
+			// Movement below the swipe threshold: still a tap, so the toolbar
+			// stays open and the freeze must survive until the click resolves.
+			$(document).trigger(makeTouchEvent('touchmove', 103, 404));
+			$(document).trigger(makeTouchEvent('touchend', 103, 404));
+
+			const click = window.jQuery.Event('click');
+			let prevented = false;
+			click.preventDefault = () => { prevented = true; };
+			$(document).trigger(click);
+
+			expect(prevented).toBe(true);
+		});
+
+		it('does not swallow clicks once a swiped gesture has ended', async () => {
+			await initApp();
+			const $ = window.jQuery;
+
+			openToolbar($);
+			$(document).trigger(makeTouchEvent('touchstart', 100, 500));
+			// Past the threshold: the toolbar closes mid-gesture and the freeze
+			// is lifted on release, so later clicks behave normally.
+			$(document).trigger(makeTouchEvent('touchmove', 100, 300));
+			$(document).trigger(makeTouchEvent('touchend', 100, 200));
+
+			const click = window.jQuery.Event('click');
+			let prevented = false;
+			click.preventDefault = () => { prevented = true; };
+			$(document).trigger(click);
+
+			expect(prevented).toBe(false);
+		});
+
+		it('lifts the freeze on touchcancel so the gesture leaves no residue', async () => {
+			await initApp();
+			const $ = window.jQuery;
+
+			openToolbar($);
+			$(document).trigger(makeTouchEvent('touchstart', 100, 400));
+			// Browser takes the gesture over (e.g. overscroll navigation).
+			$(document).trigger(makeTouchEvent('touchcancel', 100, 200));
+
+			const click = window.jQuery.Event('click');
+			let prevented = false;
+			click.preventDefault = () => { prevented = true; };
+			$(document).trigger(click);
+
+			expect(prevented).toBe(false);
+		});
+
+		it('does not preventDefault on touchstart when the toolbar is closed', async () => {
+			await initApp();
+			const $ = window.jQuery;
+
+			// Toolbar closed: the plugin's freeze path must not run, so normal
+			// page interaction stays untouched. jQuery's trigger() calls
+			// preventDefault() on every event itself, so spying on the event
+			// object cannot distinguish plugin calls; instead verify the
+			// freeze's observable side effect did not happen: the plugin only
+			// records a gesture inside the freeze, and the toolbar must stay
+			// closed and the overlay inactive.
+			$(document).trigger(makeTouchEvent('touchstart', 100, 400));
+
+			expect($('#pojo-a11y-toolbar').hasClass('pojo-a11y-toolbar-open')).toBe(false);
+			expect($('#pojo-a11y-toolbar-tap-target').hasClass('pojo-a11y-tap-target-active')).toBe(false);
+			// A follow-up swipe must also be inert: no gesture was recorded,
+			// so touchmove/touchend must not close (or re-open) anything.
+			$(document).trigger(makeTouchEvent('touchmove', 100, 200));
+			$(document).trigger(makeTouchEvent('touchend', 100, 200));
+			expect($('#pojo-a11y-toolbar').hasClass('pojo-a11y-toolbar-open')).toBe(false);
+		});
+
+		it('lets touches that start on the toolbar through untouched', async () => {
+			await initApp();
+			const $ = window.jQuery;
+
+			openToolbar($);
+
+			const toolbarEl = document.getElementById('pojo-a11y-toolbar');
+			const event = makeTouchEvent('touchstart', 10, 10, toolbarEl);
+			const wasPrevented = trackPreventDefault(event);
+
+			$(document).trigger(event);
+			expect(wasPrevented()).toBe(false);
+		});
+
+		it('closes the toolbar on touchend (tap)', async () => {
+			await initApp();
+			const $ = window.jQuery;
+			const $toolbar = $('#pojo-a11y-toolbar');
+			const $taptarget = $('#pojo-a11y-toolbar-tap-target');
+
+			openToolbar($);
+			expect($toolbar.hasClass('pojo-a11y-toolbar-open')).toBe(true);
+
+			$(document).trigger(makeTouchEvent('touchstart', 100, 400));
+			$(document).trigger(makeTouchEvent('touchend', 102, 401));
+
+			expect($toolbar.hasClass('pojo-a11y-toolbar-open')).toBe(false);
+			expect($taptarget.hasClass('pojo-a11y-tap-target-active')).toBe(false);
+		});
+
+		it('closes the toolbar mid-swipe on touchmove without preventDefault', async () => {
+			await initApp();
+			const $ = window.jQuery;
+			const $toolbar = $('#pojo-a11y-toolbar');
+
+			openToolbar($);
+
+			$(document).trigger(makeTouchEvent('touchstart', 100, 500));
+
+			// Movement past the swipe threshold: the toolbar must close at the
+			// start of the scroll, not on release, and the move event must not
+			// be suppressed.
+			const move = makeTouchEvent('touchmove', 100, 400);
+			const wasPrevented = trackPreventDefault(move);
+
+			$(document).trigger(move);
+
+			expect($toolbar.hasClass('pojo-a11y-toolbar-open')).toBe(false);
+			expect(wasPrevented()).toBe(false);
+
+			// The release after a swipe must not re-trigger the tap path.
+			$(document).trigger(makeTouchEvent('touchend', 100, 300));
+			expect($toolbar.hasClass('pojo-a11y-toolbar-open')).toBe(false);
+		});
+
+		it('keeps the toolbar open while the finger stays under the swipe threshold', async () => {
+			await initApp();
+			const $ = window.jQuery;
+			const $toolbar = $('#pojo-a11y-toolbar');
+
+			openToolbar($);
+
+			$(document).trigger(makeTouchEvent('touchstart', 100, 500));
+			// Small jitter within the 10px threshold is not a swipe.
+			$(document).trigger(makeTouchEvent('touchmove', 104, 506));
+			expect($toolbar.hasClass('pojo-a11y-toolbar-open')).toBe(true);
+		});
+
+		it('ignores synthetic clicks right after a touch gesture', async () => {
+			await initApp();
+			const $ = window.jQuery;
+			const $toolbar = $('#pojo-a11y-toolbar');
+
+			openToolbar($);
+			$(document).trigger(makeTouchEvent('touchstart', 100, 400));
+			$(document).trigger(makeTouchEvent('touchend', 100, 400));
+			expect($toolbar.hasClass('pojo-a11y-toolbar-open')).toBe(false);
+
+			// Re-open via toggle, then fire the synthetic click the browser
+			// would emit for the touch: it must not close the toolbar again.
+			$('.pojo-a11y-toolbar-toggle-btn').trigger('click');
+			expect($toolbar.hasClass('pojo-a11y-toolbar-open')).toBe(true);
+
+			$(document).trigger('click');
+			expect($toolbar.hasClass('pojo-a11y-toolbar-open')).toBe(true);
+		});
+
+		it('still closes on a genuine outside click after the guard window', async () => {
+			await initApp();
+			const $ = window.jQuery;
+			const $toolbar = $('#pojo-a11y-toolbar');
+
+			openToolbar($);
+			$(document).trigger(makeTouchEvent('touchstart', 100, 400));
+			$(document).trigger(makeTouchEvent('touchend', 100, 400));
+
+			// Shift the clock 1s forward so the synthetic-click guard window
+			// (700ms) stamped on touchend has elapsed. Date.now is resolved at
+			// call time inside the plugin handlers, so overriding it here
+			// expires the guard without waiting in real time.
+			const RealDateNow = Date.now;
+			const shift = 1000;
+			Date.now = () => RealDateNow.call(Date) + shift;
+			try {
+				$(document).trigger('click');
+				expect($toolbar.hasClass('pojo-a11y-toolbar-open')).toBe(false);
+			} finally {
+				Date.now = RealDateNow;
+			}
+		});
+	});
+
 	describe('Resize', () => {
 		it('increases font size in 10% steps on resize-plus', async () => {
 			await initApp();

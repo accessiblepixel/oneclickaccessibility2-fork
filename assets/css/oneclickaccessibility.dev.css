@@ -140,7 +140,22 @@
         display: block;
         padding: 7px 12px;
     }
-	
+
+	/*
+	 * The toolbar panel is fixed-position and not a scroll container, so a
+	 * touch scroll started on it would scroll-chain to the document and drag
+	 * the dimmed background page around under a stationary toolbar. Make the
+	 * panel internally scrollable and contain overscroll so the gesture stays
+	 * inside the panel instead of leaking to the page. The overlay is only
+	 * reachable while the toolbar is open (the tap-target intercepts touches
+	 * otherwise), so no touch-action restriction is needed here.
+	 */
+	#pojo-a11y-toolbar .pojo-a11y-toolbar-overlay {
+		max-height: 100vh;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
 	#pojo-a11y-toolbar-tap-target.pojo-a11y-tap-target-active {
 		display: block;
 		pointer-events: auto;

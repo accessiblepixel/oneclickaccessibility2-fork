@@ -26,6 +26,14 @@
 			this.cache.$body = $( 'body' );
 		},
 
+		tapGesture: null,
+		tapClosedAt: 0,
+		// True while a touch sequence that started with the toolbar open is in
+		// flight. The synthetic click a browser may emit for that sequence must
+		// be swallowed: without this, a tap or a sub-threshold drag over page
+		// content can still activate a link underneath the dimmer.
+		touchFreezeActive: false,
+
 		settings: {
 			minFontSize: 120,
 			maxFontSize: PojoA11yOptions.maximum_zoom_level || 200,
@@ -53,9 +61,9 @@
 		bindEvents: function() {
 			var $self = this;
 
-            $self.cache.$btnToolbarToggle.on('click', function() {
-                $self.cache.lastFocusedElement = document.activeElement;
-            });
+		          $self.cache.$btnToolbarToggle.on('click', function() {
+		              $self.cache.lastFocusedElement = document.activeElement;
+		          });
 			$self.cache.$btnToolbarToggle.on( 'click', function( event ) {
 				event.preventDefault();
 
@@ -297,7 +305,45 @@
 
 		bindOutsideClick: function() {
 			var self = this;
+
+			// Swallow the synthetic click that a browser may emit after a touch
+			// sequence which started with the toolbar open.
+			//
+			// preventDefault() on touchstart suppresses mouse events and the
+			// click per the Touch Events spec, but it is not universally
+			// honoured: engines differ on whether a canceled touchstart blocks
+			// the click when the touch target is not cancelable, and passive
+			// listeners cannot cancel at all. Without this backstop, a tap -- or
+			// a drag that stayed under the swipe threshold -- over page content
+			// would still activate whatever sits underneath the dimmer, which is
+			// precisely what the tap target exists to prevent.
+			//
+			// The flag is set on touchstart and cleared once the sequence's
+			// click has been resolved, so genuine mouse clicks are unaffected
+			// and the next real interaction works normally.
+			$( document ).on( 'click.pojoA11y', function( event ) {
+				if ( ! self.touchFreezeActive ) {
+					return;
+				}
+
+				self.touchFreezeActive = false;
+				event.preventDefault();
+				// Other click handlers (theme, analytics) must not see this
+				// click either; the gesture was already accounted for.
+				event.stopImmediatePropagation();
+			} );
+
 			$( document ).on( 'click', function( event ) {
+				// Touch gestures are handled by bindTapTarget(), which closes
+				// the toolbar on touchend. When the browser later synthesises a
+				// click for that touch, ignore it so a gesture that already
+				// closed the toolbar (or re-opened it via the toggle) is not
+				// undone. The window is time-bounded and self-clearing, so a
+				// genuine later outside click still closes the toolbar.
+				if ( Date.now() - self.tapClosedAt < 700 ) {
+					return;
+				}
+
 				// If the click is NOT on the toolbar and NOT on the toggle button
 				if ( !self.cache.$toolbar.is(event.target) &&
 					self.cache.$toolbar.has(event.target).length === 0 &&
@@ -311,17 +357,156 @@
 		bindTapTarget: function() {
 			var self = this;
 
+			// Swipe recognition threshold in pixels. Below it a gesture is a
+			// tap; at or above it the browser is scrolling and the toolbar
+			// should clear immediately.
+			var SWIPE_THRESHOLD_PX = 10;
+
 			// On mobile the tap-target overlay covers the viewport while the
-			// toolbar is open (pointer-events: auto). Bind `touchstart` so a
-			// "smeary tap" -- one the browser would otherwise treat as a scroll
-			// gesture and never fire a `click` for -- still closes the toolbar
-			// immediately on finger-down. `touchstart` also fires on a clean
-			// tap, so `click` is not needed. `preventDefault()` stops the
-			// gesture from scrolling the page underneath.
-			self.cache.$taptarget.on( 'touchstart', function( event ) {
+			// toolbar is open (pointer-events: auto). A "smeary tap" -- one the
+			// browser would otherwise treat as a scroll gesture and never fire a
+			// `click` for -- must still dismiss the toolbar, but the gesture may
+			// instead be a scroll attempt that should close the toolbar at its
+			// start and keep scrolling the page.
+			//
+			// The document-level handlers stay installed for the page's whole
+			// lifetime; self.tapGesture is only non-null while the toolbar is
+			// open (set on touchstart, cleared when it closes), so they are
+			// inert otherwise and no listeners are ever added or removed.
+			//
+			// - touchstart: while the toolbar is open the overlay only covers
+			//   the viewport under the mobile breakpoint; elsewhere the gesture
+			//   lands directly on page content underneath. Record the origin and
+			//   freeze page interaction with preventDefault(): per the Touch
+			//   Events spec this tells the browser not to dispatch any mouse
+			//   events or `click` for the sequence, and any :active styling.
+			//   Starting a gesture over a link can therefore no longer activate
+			//   it. It does not block scrolling because touch-action is
+			//   untouched -- the browser still scrolls the document during the
+			//   gesture. Mouse input is unaffected (no Touch object).
+			// - touchmove: once the finger moves past the threshold the gesture
+			//   is a scroll. Close the toolbar right away so the scroll
+			//   continues uninterrupted and the toolbar clears at the start of
+			//   the gesture, not on release.
+			// - touchend: if the gesture never crossed the threshold it was a
+			//   tap. Close the toolbar; the browser may still synthesise a
+			//   click afterwards, which bindOutsideClick() ignores for a short
+			//   window (self.tapClosedAt) so it cannot act on a gesture that
+			//   already closed (or re-opened) the toolbar.
+			// - touchcancel: the browser took over the gesture (e.g. overscroll
+			//   navigation); discard the recorded gesture without closing.
+
+			function isTouchOpen() {
+				return self.cache.$toolbar.hasClass( 'pojo-a11y-toolbar-open' );
+			}
+
+			$( document ).on( 'touchstart.pojoA11y', function( event ) {
+				// Touches that start on the toolbar itself (toggle, buttons)
+				// must keep working: let them through untouched.
+				var target = event.target;
+
+				if ( self.cache.$toolbar.is( target ) ||
+					self.cache.$toolbar.has( target ).length > 0 ) {
+					return;
+				}
+
+				var touch = event.originalEvent.changedTouches[ 0 ];
+
+				if ( ! touch ) {
+					return;
+				}
+
+				// Clear any stale synthetic-click guard from a previous gesture.
+				self.tapClosedAt = 0;
+
+				// A gesture that started while the toolbar was closed must
+				// behave like normal page interaction, even if an earlier
+				// gesture in the same sequence had opened it.
+				if ( ! isTouchOpen() ) {
+					self.tapGesture = null;
+					self.touchFreezeActive = false;
+					return;
+				}
+
+				// Freeze page interaction for this gesture only. Scrolling is
+				// still allowed by the browser; the synthetic click is not.
+				//
+				// The freeze covers the whole sequence and is only released once
+				// the click it may produce has been resolved (see the click
+				// handler in bindOutsideClick) or the sequence is abandoned. It
+				// is deliberately NOT released when the swipe threshold is
+				// crossed: the click decision is made per touch sequence at
+				// finger-down, so releasing mid-gesture would reopen the hole.
 				event.preventDefault();
+				self.touchFreezeActive = true;
+
+				self.tapGesture = {
+					startX: touch.pageX,
+					startY: touch.pageY,
+					swiped: false
+				};
+			} );
+
+			$( document ).on( 'touchmove.pojoA11y', function( event ) {
+				var gesture = self.tapGesture;
+
+				if ( ! gesture || gesture.swiped ) {
+					return;
+				}
+
+				var touch = event.originalEvent.changedTouches[ 0 ];
+
+				if ( ! touch ) {
+					return;
+				}
+
+				var deltaX = Math.abs( touch.pageX - gesture.startX );
+				var deltaY = Math.abs( touch.pageY - gesture.startY );
+
+				if ( deltaX < SWIPE_THRESHOLD_PX && deltaY < SWIPE_THRESHOLD_PX ) {
+					return;
+				}
+
+				// Scroll intent detected: close now, mid-gesture, so the
+				// scroll continues uninterrupted.
+				gesture.swiped = true;
 				self.closeToolbar();
-			});
+			} );
+
+			$( document ).on( 'touchend.pojoA11y', function() {
+				var gesture = self.tapGesture;
+
+				if ( ! gesture ) {
+					return;
+				}
+
+				// A gesture that already scrolled closed the toolbar in
+				// touchmove produces no synthetic click, so there is no guard to
+				// stamp -- but the freeze is still lifted here so a later click
+				// is never mistaken for the tail of this sequence.
+				if ( gesture.swiped ) {
+					self.touchFreezeActive = false;
+					return;
+				}
+
+				// Keep tapGesture set so bindOutsideClick() can ignore the
+				// synthetic click the browser fires after this tap. The
+				// time-bounded guard in bindOutsideClick() ensures a later
+				// real outside click still closes the toolbar. The freeze flag
+				// stays up until that click arrives (or the next touchstart
+				// clears it) so a browser that ignored the touchstart
+				// preventDefault cannot activate page content underneath.
+				self.tapClosedAt = Date.now();
+				self.closeToolbar();
+			} );
+
+			$( document ).on( 'touchcancel.pojoA11y', function() {
+				// The browser took over the gesture (e.g. overscroll
+				// navigation). No click will follow, so lift the freeze and
+				// drop the recorded gesture.
+				self.tapGesture = null;
+				self.touchFreezeActive = false;
+			} );
 		},
 
 		bindEscapeKey: function() {
