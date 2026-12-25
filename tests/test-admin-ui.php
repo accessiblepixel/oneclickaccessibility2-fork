@@ -16,7 +16,6 @@ class Pojo_A11y_Test_Admin_UI extends WP_UnitTestCase {
 	/**
 	 * Set up a fresh Admin UI instance for each test.
 	 */
-
 	public function set_up() {
 		parent::set_up();
 		$this->admin_ui = new Pojo_A11y_Admin_UI();
