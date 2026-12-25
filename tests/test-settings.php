@@ -248,4 +248,148 @@ class Pojo_A11y_Test_Settings extends WP_UnitTestCase {
 
 		$this->assertSame( '200', call_user_func( $callback, 'garbage-value' ) );
 	}
+
+	/**
+		* Capture the HTML output of render_text_field() for a given field array.
+		*
+		* @param array $field Field definition.
+		* @return string Rendered HTML.
+		*/
+	private function render_text_field_html( array $field ) {
+		ob_start();
+		$this->settings->render_text_field( $field );
+		return trim( ob_get_clean() );
+	}
+
+	/**
+		* render_text_field() should render the value attribute without any
+		* surrounding whitespace inside the quotes.
+		*
+		* Regression test: the value used to be split across multiple lines in the
+		* template, which made the newlines/indentation become part of the input's
+		* literal value (e.g. "Skip to Content Element ID" showed whitespace).
+		*/
+	public function test_render_text_field_value_has_no_surrounding_whitespace() {
+		update_option( 'pojo_a11y_skip_to_content_link_element_id', 'content' );
+
+		$html = $this->render_text_field_html(
+			[
+				'id'   => 'pojo_a11y_skip_to_content_link_element_id',
+				'std'  => 'content',
+				'type' => Pojo_A11y_Settings::FIELD_TEXT,
+			]
+		);
+
+		$this->assertStringContainsString( 'value="content"', $html );
+		$this->assertStringNotContainsString( "value=\"\n", $html );
+		$this->assertStringNotContainsString( "value=\" ", $html );
+		$this->assertStringNotContainsString( " \"", $html );
+	}
+
+	/**
+		* render_text_field() should fall back to the field's std default when the
+		* option has never been saved, again without surrounding whitespace.
+		*/
+	public function test_render_text_field_uses_std_default_without_whitespace() {
+		delete_option( 'pojo_a11y_skip_to_content_link_element_id' );
+
+		$html = $this->render_text_field_html(
+			[
+				'id'   => 'pojo_a11y_skip_to_content_link_element_id',
+				'std'  => 'content',
+				'type' => Pojo_A11y_Settings::FIELD_TEXT,
+			]
+		);
+
+		$this->assertStringContainsString( 'value="content"', $html );
+	}
+
+	/**
+	 * render_text_field() should render the saved option value and escape it.
+	 */
+	public function test_render_text_field_renders_and_escapes_saved_value() {
+		update_option( 'pojo_test_text_field', 'He said "hi" & left' );
+
+		$html = $this->render_text_field_html(
+			[
+				'id'   => 'pojo_test_text_field',
+				'std'  => '',
+				'type' => Pojo_A11y_Settings::FIELD_TEXT,
+			]
+		);
+
+		$amp  = chr( 38 ); // Ampersand, built via chr() so the entity below cannot be decoded in transit.
+		$quot = $amp . 'quot;';
+		$and  = $amp . 'amp;';
+
+		$expected = 'value="He said ' . $quot . 'hi' . $quot . ' ' . $and . ' left"';
+		$this->assertStringContainsString( $expected, $html );
+	}
+
+	/**
+	 * render_text_field() should render the placeholder attribute and escape it.
+	 */
+	public function test_render_text_field_renders_escaped_placeholder() {
+		$html = $this->render_text_field_html(
+			[
+				'id'          => 'pojo_test_text_field',
+				'std'         => '',
+				'placeholder' => 'say "content"',
+				'type'        => Pojo_A11y_Settings::FIELD_TEXT,
+			]
+		);
+
+		$amp  = chr( 38 ); // Ampersand, built via chr() so the entity below cannot be decoded in transit.
+		$quot = $amp . 'quot;';
+
+		$expected = 'placeholder="say ' . $quot . 'content' . $quot . '"';
+		$this->assertStringContainsString( $expected, $html );
+	}
+
+	/**
+		* render_text_field() should not render a placeholder attribute when none
+		* is provided.
+		*/
+	public function test_render_text_field_omits_placeholder_when_empty() {
+		$html = $this->render_text_field_html(
+			[
+				'id'   => 'pojo_test_text_field',
+				'std'  => '',
+				'type' => Pojo_A11y_Settings::FIELD_TEXT,
+			]
+		);
+
+		$this->assertStringNotContainsString( 'placeholder', $html );
+	}
+
+	/**
+		* render_text_field() should default to the regular-text class.
+		*/
+	public function test_render_text_field_defaults_to_regular_text_class() {
+		$html = $this->render_text_field_html(
+			[
+				'id'   => 'pojo_test_text_field',
+				'std'  => '',
+				'type' => Pojo_A11y_Settings::FIELD_TEXT,
+			]
+		);
+
+		$this->assertStringContainsString( 'class="regular-text"', $html );
+	}
+
+	/**
+		* render_text_field() should render custom classes when provided.
+		*/
+	public function test_render_text_field_renders_custom_classes() {
+		$html = $this->render_text_field_html(
+			[
+				'id'      => 'pojo_test_text_field',
+				'std'     => '',
+				'classes' => [ 'pojo-a11y-toolbar-button', 'pojo-settings-child-row' ],
+				'type'    => Pojo_A11y_Settings::FIELD_TEXT,
+			]
+		);
+
+		$this->assertStringContainsString( 'class="pojo-a11y-toolbar-button pojo-settings-child-row"', $html );
+	}
 }

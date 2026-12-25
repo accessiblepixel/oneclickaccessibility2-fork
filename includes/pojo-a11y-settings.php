@@ -578,27 +578,30 @@ class Pojo_A11y_Settings {
 		if ( empty( $field['classes'] ) ) {
 			$field['classes'] = [ 'regular-text' ];
 		}
-		?>
-		<input type="text" class="<?php echo implode( ' ', $field['classes'] ); ?>" id="<?php echo $field['id']; ?>"
-				name="<?php echo $field['id']; ?>" value="
-				<?php
-				echo esc_attr(
-					get_option(
-						$field['id'],
-						$field['std']
-					)
-				);
-				?>
-			"<?php echo ! empty( $field['placeholder'] ) ? ' placeholder="' . $field['placeholder'] . '"' : ''; ?> />
-		<?php
+
+		$placeholder = ! empty( $field['placeholder'] )
+			? sprintf( ' placeholder="%s"', esc_attr( $field['placeholder'] ) )
+			: '';
+
+		// Keep the entire <input> tag in a single printf call. The value must
+		// not be split across lines, as whitespace inside the quotes becomes
+		// part of the input's literal value (see issue: "Skip to Content
+		// Element ID" rendering with surrounding whitespace).
+		printf(
+			'<input type="text" class="%1$s" id="%2$s" name="%2$s" value="%3$s"%4$s />',
+			esc_attr( implode( ' ', $field['classes'] ) ),
+			esc_attr( $field['id'] ),
+			esc_attr( get_option( $field['id'], $field['std'] ) ),
+			$placeholder // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built above via esc_attr().
+		);
+
 		if ( ! empty( $field['sub_desc'] ) ) {
 			echo $field['sub_desc'];
 		}
-		?>
-		<?php if ( ! empty( $field['desc'] ) ) : ?>
-			<p class="description"><?php echo $field['desc']; ?></p>
-		<?php endif; ?>
-		<?php
+
+		if ( ! empty( $field['desc'] ) ) {
+			echo '<p class="description">' . $field['desc'] . '</p>';
+		}
 	}
 
 	public function admin_init() {
