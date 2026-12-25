@@ -1,4 +1,4 @@
-/*! One Click Accessibility 2 Fork v2.3.0 - 2026-12-24 */
+/*! One Click Accessibility 2 Fork v2.3.0 - 2026-12-25 */
 
 #pojo-a11y-toolbar {
     position: fixed;
@@ -179,10 +179,6 @@
 
 html.pojo-a11y-grayscale {
     filter: grayscale(100%);
-    -webkit-filter: grayscale(100%);
-    -moz-filter: grayscale(100%);
-    -ms-filter: grayscale(100%);
-    -o-filter: grayscale(100%);
 }
 
 /* ------------- */

@@ -4,6 +4,7 @@
 	"description": "One Click Accessibility 2 Fork - WordPress accessibility plugin",
 	"scripts": {
 		"build": "node build.js",
+		"lint:css": "stylelint \"assets/css/*.css\"",
 		"test": "phpunit",
 		"test:js": "vitest run",
 		"test:js:watch": "vitest"
@@ -11,9 +12,11 @@
 	"devDependencies": {
 		"@vitest/coverage-v8": "^1.6.0",
 		"esbuild": "^0.20.0",
-		"jsdom": "^24.0.0",
 		"jquery": "^3.7.0",
+		"jsdom": "^24.0.0",
 		"lightningcss": "^1.24.0",
+		"stylelint": "^16.26.1",
+		"stylelint-config-standard": "^36.0.1",
 		"vitest": "^1.6.0"
 	}
 }

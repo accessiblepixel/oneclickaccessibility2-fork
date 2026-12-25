@@ -98,7 +98,29 @@ async function buildCSS() {
 	});
 
 	// Also sync the banner in the minified output.
-	const output = syncCSSBanner(result.code.toString(), version, date);
+	let output = syncCSSBanner(result.code.toString(), version, date);
+
+	//
+	// Work around a LightningCSS minification bug: filter functions with a
+	// 100% argument (e.g. `grayscale(100%)`, `invert(100%)`) are collapsed
+	// to their no-argument form (`grayscale()`), which is INVALID CSS per
+	// spec — browsers discard the whole declaration, silently breaking the
+	// grayscale/invert modes (see the 2.3.0 greyscale regression). Restore
+	// the argument for filter functions that minification stripped.
+	// https://github.com/parcel-bundler/lightningcss (minifier percent collapse)
+	//
+	const FILTER_FUNCTIONS = ['grayscale', 'invert', 'sepia', 'saturate', 'hue-rotate', 'opacity', 'blur', 'brightness', 'contrast', 'drop-shadow'];
+	const percentCollapse = new RegExp(
+		`\\b(filter|-webkit-filter)\\s*:\\s*([^;}]*)`,
+		'g'
+	);
+	output = output.replace(percentCollapse, (match, prop, value) => {
+		const fixed = value.replace(
+			new RegExp(`\\b(${FILTER_FUNCTIONS.join('|')})\\s*\\(\\s*\\)`, 'g'),
+			'$1(100%)'
+		);
+		return `${prop}:${fixed}`;
+	});
 
 	fs.writeFileSync(dest, output);
 	console.log('✓ Built ' + path.relative(ROOT, dest) + ' (v' + version + ', ' + date + ')');
