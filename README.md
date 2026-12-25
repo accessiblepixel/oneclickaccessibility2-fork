@@ -13,7 +13,7 @@ This fork is looked after by jcx and is currently available online at [https://o
 
 ----
 
-#### Why Fork?
+### Why Fork?
 
 I started this fork because OCA2 did everything I wanted it to, and Elementor have not only required an account to use their later changes, it also requires making additional changes to your terms and conditions to incorporate Elementor's processing of your user's data.
 
@@ -24,6 +24,9 @@ Since the Elementor version still includes (what they call the 'Legacy' version)
 I also added the OpenDyslexic font, a free font that makes things more readable for those with dyslexia. I just felt it was a better feature than the "readable font". I don't have dyslexia but I've heard from many people that say that the font being available is transformative to their experience.
 
 I will do my best to keep the plugin updated, but this is the first proper fork I've managed so contributions and suggestions are welcome.
+
+### AI Disclaimer
+Since commit [107758b](https://github.com/accessiblepixel/oneclickaccessibility2-fork/commit/107758b94273aa358373e890a5a9502bce75361f) I have been using local AI models, currently Qwen4-35B-A3B within VSCodium to assist me with the codebase.
 
 ----
 
