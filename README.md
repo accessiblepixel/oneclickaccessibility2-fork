@@ -74,6 +74,19 @@ Would you like to contribute to One Click Accessibility? You are more than welco
 
 I'm still learning how to best handle running the fork, but issues and comments are open for feedback and PRs - just be nice to each other.
 
+#### RTL (Right-to-Left) Language Support
+
+**Status: Best-effort**
+
+This plugin uses CSS logical properties (e.g., `padding-inline-end`, `inset-inline-start`) where practical to provide automatic support for RTL languages like Arabic, Hebrew, and Persian. However, RTL support is not exhaustively tested or guaranteed.
+
+If you encounter RTL layout issues:
+- Please report them on GitHub with screenshots
+- Patches that improve RTL support are welcome
+- Testing on RTL WordPress sites would be greatly appreciated
+
+The toolbar position defaults based on your site's direction (`is_rtl()` check), but some visual elements may not adapt perfectly.
+
 ----
 ### Installation
 

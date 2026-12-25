@@ -1,5 +1,14 @@
 /*! One Click Accessibility 2 Fork v2.3.0 - 2026-12-25 */
 
+/*
+ * Browser support baseline: 2019+ (Chrome 79+, Firefox 72+, Safari 12+, Edge 79+).
+ * Legacy vendor prefixes have been removed accordingly.
+ *
+ * RTL (right-to-left) support is best-effort: logical properties are used where
+ * practical (e.g. padding-inline-end, inset-inline-start), but not exhaustively.
+ * Patches welcome.
+ */
+
 #pojo-a11y-toolbar {
     position: fixed;
     font-size: 20px !important;
@@ -95,7 +104,7 @@
 }
 
 #pojo-a11y-toolbar .pojo-a11y-toolbar-overlay ul.pojo-a11y-toolbar-items li.pojo-a11y-toolbar-item a svg {
-    padding-right: 6px;
+    padding-inline-end: 6px;
     display: inline-block;
     width: 1.5em;
     font-style: normal;
@@ -190,15 +199,12 @@ html.pojo-a11y-grayscale {
 
 html.pojo-a11y-high-contrast,
 html.pojo-a11y-high-contrast *:not(
-    #pojo-a11y-toolbar, 
-    #pojo-a11y-toolbar-tap-target, 
+    #pojo-a11y-toolbar,
+    #pojo-a11y-toolbar-tap-target,
     .waveform-player, .waveform-player *) {
     /* FIXME: not(img) was here but isn't working */
     box-shadow: none !important;
-    appearance:  none !important;
-    -moz-appearance: none !important;
-    -moz-user-select: text !important;
-    -webkit-user-select: text !important;
+    appearance: none !important;
     text-shadow: none !important;
     user-select: text !important;
     background-color: black !important;
@@ -287,7 +293,6 @@ html.pojo-a11y-high-contrast input[type=submit] {
 
 html.pojo-a11y-high-contrast select {
     appearance: listbox !important;
-    -webkit-appearance: listbox !important;
     background: #600060 !important;
     background-color: #600060 !important;
 }
@@ -296,8 +301,7 @@ html.pojo-a11y-high-contrast a:visited {
     color: #00FFFF !important;
 }
 
-html.pojo-a11y-high-contrast ::selection,
-html.pojo-a11y-high-contrast ::-moz-selection {
+html.pojo-a11y-high-contrast ::selection {
     background: #4080c0 !important;
     background-color: #4080c0 !important;
 }
@@ -318,7 +322,6 @@ html.pojo-a11y-high-contrast input[type=reset] {
 
 html.pojo-a11y-high-contrast input[type=search] {
     appearance: textfield !important;
-    -webkit-appearance: textfield !important;
 }
 
 html.pojo-a11y-high-contrast button[disabled],
@@ -375,14 +378,11 @@ html.pojo-a11y-high-contrast .waveform-btn {
 /* ----------------- */
 html.pojo-a11y-negative-contrast,
 html.pojo-a11y-negative-contrast *:not(
-    #pojo-a11y-toolbar, 
-    #pojo-a11y-toolbar-tap-target, 
+    #pojo-a11y-toolbar,
+    #pojo-a11y-toolbar-tap-target,
     .waveform-player, .waveform-player *) {
     box-shadow: none !important;
     appearance: none !important;
-    -moz-appearance: none !important;
-    -moz-user-select: text !important;
-    -webkit-user-select: text !important;
     text-shadow: none !important;
     user-select: text !important;
     background-color: black !important;
@@ -640,7 +640,6 @@ body.pojo-a11y-resize-font-130 {
 
 body.pojo-a11y-links-underline a,
 body.pojo-a11y-links-underline a * {
-    -webkit-text-decoration: underline !important;
     text-decoration: underline !important;
 }
 
@@ -759,7 +758,7 @@ body.pojo-a11y-opendyslexic .fa {
     top: -1000em;
 }
 .pojo-skip-link:focus {
-    left: 50px;
+    inset-inline-start: 50px;
     top: 50px;
     height: auto;
     width: 200px;
@@ -772,7 +771,6 @@ body.pojo-a11y-opendyslexic .fa {
     color: #21759B;
     z-index: 100000;
     line-height: normal;
-    -webkit-text-decoration: none;
     text-decoration: none;
     box-shadow: 0 0 2px 2px rgba(0, 0, 0, 0.6);
 }
