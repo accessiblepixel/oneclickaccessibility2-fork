@@ -8,24 +8,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class Pojo_A11y_Admin_UI {
 
-	const SETTINGS_SLUG = 'toplevel_page_accessibility-settings';
-	const TOOLBAR_SLUG  = 'accessibility_page_accessibility-toolbar';
-
-
 	public function admin_footer_text( $footer_text ) {
 		$current_screen = get_current_screen();
-		if ( in_array( $current_screen->id, array( self::SETTINGS_SLUG, self::TOOLBAR_SLUG ) ) ) {
-			$footer_text = sprintf(
-			/* translators: 1: One Click Accessibility, 2: Link to plugin review */
-				__( '<strong>One Click Accessibility 2 Fork</strong> - Please tell your friends ~ jcx', 'pojo-accessibility' ),
-				'<strong>' . __( 'One Click Accessibility', 'pojo-accessibility' ) . '</strong>',
-				'be a star &#9733;'
-			);
+
+		// get_current_screen() can return null outside a proper admin screen
+		// context, so guard before dereferencing it. The plugin's own admin
+		// page slugs are defined by Pojo_A11y_Settings (SETTINGS_PAGE and
+		// TOOLBAR_PAGE) and reused here so there is a single source of truth.
+		if ( $current_screen && in_array( $current_screen->id, [ Pojo_A11y_Settings::SETTINGS_PAGE, Pojo_A11y_Settings::TOOLBAR_PAGE ], true ) ) {
+			$footer_text = wp_kses_post( __( '<strong>One Click Accessibility 2 Fork</strong> - Please tell your friends ~ jcx', 'pojo-accessibility' ) );
 		}
 
 		return $footer_text;
 	}
-
 
 	public function __construct() {
 		add_filter( 'admin_footer_text', [ $this, 'admin_footer_text' ] );
