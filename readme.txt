@@ -20,6 +20,7 @@ If you find you’re using this, please tell your friends to consider using the 
 == Changelog ==
 = 2.3.0 - 2026-12-24 =
 
+* **New:** Pause Animations, Set Text Spacing and a new Reading Guide (sort of like a spotlight that helps with focus) - mostly written. Slight bug on mobile - it fights being centre or moving to where your finger is.
 * **Improved:** RTL support is back, but support is on a best effort basis (see ``README.md``)
 * **Fix**: Light Background with waveform-player - CSS selectors were wrong, matched them to Negative/High Contrast, added the required --wfp* variables and removed a compound selector that could never match. A scoped override of --contrast was added for themes that use it
 * **Security**: Added sanitizers for all Customiser settings. Colour fields in "text" mode (and other free-text fields) now have angle-bracket tags stripped and suspicious CSS constructs (braces, `expression()`, script-bearing URL schemes, `@`-rules, comments) rejected in favour of the field default. Select fields are validated against their allowed choices. As defence-in-depth, the custom CSS output is also escaped at render time, so values stored before sanitization existed cannot break out of the `<style>` element. Child combinators (`.a > .b`) and CSS variables (`var(--x)`) continue to work as intended.
@@ -27,7 +28,7 @@ If you find you’re using this, please tell your friends to consider using the 
 * **Fix**: Enlarged text no longer widens the page and pushes the fixed toolbar off-screen. When text is enlarged, `<pre>`/`<code>` blocks now wrap long lines (`white-space: pre-wrap`), all elements may break over-long unbreakable strings (`overflow-wrap: anywhere`), and any residual horizontal overflow is clipped (`overflow-x: clip`) instead of creating a scrollbar that displaces the toolbar's fixed positioning reference.
 * **Fix** Hopefully fixes #27 and Light Background with waveform player, and the active link colour within the toolbar when using 'light background' #27
 * **New:** Toolbar will close when clicking/tapping on something that's not the toolbar, and there's a background overlay to prevent accidentally tapping something on mobile while the toolbar is open. e#60
-* **Improved:** Toolbar will now close with 'Smeary Taps' on touchscreen devices. #24
+* **Improved:** Toolbar will now close with 'Smeary Taps' on touchscreen devices, and prevent accidental clicks until the toolbar is closed. #24
 * **New:** Update check functionality, meaning that even if we're never able to get listed in the WP Plugins site, people can one click upgrade again.
 * **Improved:** OpenDyslexic: Updated to latest version, and added the Bold/Italic/BoldItalic and Monospace versions.
 * **Improved:** CSS: vastly reduced and optimised. Using a global selector used to be slow, but now browsers handle it fine, and it makes maintenance easier for me.

@@ -34,10 +34,10 @@ Since commit [107758b](https://github.com/accessiblepixel/oneclickaccessibility2
 
 **Contributors:** jcx, pojo.me, KingYes, ariel.k, jzaltzberg, bainternet, vishal-neochrome, T-I-G-I, julego, ivcreative, elementor  
 **Tags:** Accessibility, A11y, Toolbar, Tools, wcag, accessible  
-**Requires at least:** 4.1  
-**Tested up to:** 7.0  
-**Requires PHP:** 5.4  
-**Stable tag:** 2.2.7  
+**Requires at least:** 6  
+**Tested up to:** 7.1  
+**Requires PHP:** 7.4  
+**Stable tag:** 2.3.0 
 **License:** GPLv2 or any later version.
 
 ---

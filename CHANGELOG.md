@@ -13,6 +13,8 @@ If you have any ideas on improvements, issues and pull requests are open and are
 **AI Disclaimer**
 Since commit [107758b](https://github.com/accessiblepixel/oneclickaccessibility2-fork/commit/107758b94273aa358373e890a5a9502bce75361f) I have been using local AI models, currently ``Qwen4-35B-A3B`` within VSCodium to assist me with the codebase.
 
+
+* **New:** Pause Animations, Set Text Spacing and a new Reading Guide (sort of like a spotlight that helps with focus) - mostly written. Slight bug on mobile - it fights being centre or moving to where your finger is.
 * **Improved:** RTL support is back, but support is on a best effort basis (see ``README.md``)
 * **Fix**: Light Background with waveform-player - CSS selectors were wrong, matched them to Negative/High Contrast, added the required --wfp* variables and removed a compound selector that could never match. A scoped override of --contrast was added for themes that use it
 * **Security**: Added sanitizers for all Customiser settings. Colour fields in "text" mode (and other free-text fields) now have angle-bracket tags stripped and suspicious CSS constructs (braces, `expression()`, script-bearing URL schemes, `@`-rules, comments) rejected in favour of the field default. Select fields are validated against their allowed choices. As defence-in-depth, the custom CSS output is also escaped at render time, so values stored before sanitization existed cannot break out of the `<style>` element. Child combinators (`.a > .b`) and CSS variables (`var(--x)`) continue to work as intended.

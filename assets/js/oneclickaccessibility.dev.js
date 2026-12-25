@@ -47,7 +47,8 @@
 		variables: {
 			currentFontSize: 120,
 			currentSchema: null,
-			currentFont: null
+			currentFont: null,
+			textSpacingLevel: null
 		},
 
 		activeActions: {},
@@ -61,9 +62,9 @@
 		bindEvents: function() {
 			var $self = this;
 
-		          $self.cache.$btnToolbarToggle.on('click', function() {
-		              $self.cache.lastFocusedElement = document.activeElement;
-		          });
+		$self.cache.$btnToolbarToggle.on( 'click', function() {
+			$self.cache.lastFocusedElement = document.activeElement;
+		} );
 			$self.cache.$btnToolbarToggle.on( 'click', function( event ) {
 				event.preventDefault();
 
@@ -75,6 +76,14 @@
 				} else {
 					$self.cache.$toolbarLinks.attr( 'tabindex', '-1' );
 				}
+			} );
+
+			// Scrolling the page dismisses the toolbar, including while the
+			// reading guide is active (the guide's own scroll handler keeps
+			// re-centring the overlay independently). Bound with a namespace
+			// so it never collides with other handlers.
+			$( window ).on( 'scroll.pojoA11yToolbar', function() {
+				$self.closeToolbar();
 			} );
 
 			$( document ).on( 'keyup', function( event ) {
@@ -105,6 +114,15 @@
 
 				if ( 'reset' === action ) {
 					self.reset();
+					return;
+				}
+
+				// Text spacing cycles through levels 1 -> 2 -> 3 and clicking
+				// while at the last level deactivates it, so the feature can be
+				// turned off with the button alone.
+				if ( 'text-spacing' === action ) {
+					self.actions.handleTextSpacing.call( self );
+					self.saveToLocalStorage();
 					return;
 				}
 
@@ -147,6 +165,13 @@
 				}
 
 				this.cache.$body[ fn ]( this.settings.bodyClassPrefix + action );
+
+				// Handle special features that need additional JavaScript
+				if ( 'pause-animations' === action ) {
+					this.actions.handlePauseAnimations.call( this, ! deactivate );
+				} else if ( 'reading-guide' === action ) {
+					this.actions.handleReadingGuide.call( this, ! deactivate );
+				}
 			},
 
 			resize: function( action, deactivate ) {
@@ -223,6 +248,103 @@
 				currentFont = this.variables.currentFont = action;
 				this.cache.$body.addClass( this.settings.bodyClassPrefix + currentFont );
 				this.getButtonByAction( currentFont ).addClass( 'active' );
+			},
+
+			handlePauseAnimations: function( activate ) {
+				if ( activate ) {
+					this.cache.$body.addClass( 'pojo-a11y-pause-animations' );
+				} else {
+					this.cache.$body.removeClass( 'pojo-a11y-pause-animations' );
+				}
+			},
+
+			handleTextSpacing: function( deactivate ) {
+				var level = this.variables.textSpacingLevel;
+
+				if ( deactivate ) {
+					// Explicit deactivation (reset path).
+					level = null;
+				} else if ( 1 <= level && 3 > level ) {
+					// Cycle to the next level: 1 -> 2 -> 3.
+					level += 1;
+				} else if ( 3 === level ) {
+					// The click landed on the last level: turn the feature off
+					// instead of wrapping back to level 1.
+					level = null;
+				} else {
+					// Fresh activation.
+					level = 1;
+				}
+
+				this.variables.textSpacingLevel = level;
+				this.activeActions[ 'text-spacing' ] = !! level;
+				this.cache.$body.removeClass( 'pojo-a11y-text-spacing-1 pojo-a11y-text-spacing-2 pojo-a11y-text-spacing-3' );
+				this.getButtonByAction( 'text-spacing' ).removeClass( 'active' );
+
+				if ( ! level ) {
+					return;
+				}
+
+				this.cache.$body.addClass( 'pojo-a11y-text-spacing-' + level );
+				this.getButtonByAction( 'text-spacing' ).addClass( 'active' );
+			},
+
+			handleReadingGuide: function( activate ) {
+				if ( activate ) {
+					if ( ! $( 'div.pojo-a11y-reading-guide' ).length ) {
+						// Missing payloads (e.g. cached inline options) fall
+						// back to the plugin default of line-only guidance.
+						var mode = PojoA11yOptions.reading_guide_mode || 'guide';
+
+						this.readingGuideElements = { top: null, bottom: null, line: null };
+
+						// Create only the elements the mode requires.
+						if ( 'mask' === mode || 'both' === mode ) {
+							this.readingGuideElements.top = $( '<div class="pojo-a11y-reading-guide-top"></div>' );
+							this.readingGuideElements.bottom = $( '<div class="pojo-a11y-reading-guide-bottom"></div>' );
+						}
+						if ( 'guide' === mode || 'both' === mode ) {
+							this.readingGuideElements.line = $( '<div class="pojo-a11y-reading-guide-line"></div>' );
+						}
+
+						var $guide = $( '<div class="pojo-a11y-reading-guide"></div>' );
+
+						if ( this.readingGuideElements.top ) {
+							$guide.append( this.readingGuideElements.top );
+						}
+						if ( this.readingGuideElements.bottom ) {
+							$guide.append( this.readingGuideElements.bottom );
+						}
+						if ( this.readingGuideElements.line ) {
+							$guide.append( this.readingGuideElements.line );
+						}
+
+						$( 'body' ).append( $guide );
+
+						// Paint an initial state consistent with the mode so the
+						// first frame does not rely on CSS defaults: line modes
+						// start centred, mask modes dim a half-screen band above
+						// and below that point.
+						var windowHeight = $( window ).height();
+						var initialY = Math.round( windowHeight / 2 );
+
+						if ( this.readingGuideElements.line ) {
+							this.readingGuideElements.line.css( 'top', initialY + 'px' );
+						}
+						this.sizeReadingGuideBands( initialY, windowHeight );
+
+						this.bindReadingGuideTracking();
+					}
+
+					this.cache.$body.addClass( 'pojo-a11y-reading-guide-active' );
+				} else {
+					// Remove reading guide overlay (wholesale removal covers
+					// every mode, whatever elements were created).
+					$( '.pojo-a11y-reading-guide' ).remove();
+					this.unbindReadingGuideTracking();
+					this.readingGuideElements = { top: null, bottom: null, line: null };
+					this.cache.$body.removeClass( 'pojo-a11y-reading-guide-active' );
+				}
 			}
 		},
 
@@ -232,6 +354,18 @@
 					this.activateButton( action, true );
 				}
 			}
+
+			// Clean up reading guide overlay if active
+			$( '.pojo-a11y-reading-guide' ).remove();
+			this.unbindReadingGuideTracking();
+			this.readingGuideElements = { top: null, bottom: null, line: null };
+			this.cache.$body.removeClass( 'pojo-a11y-reading-guide-active' );
+
+			// text-spacing routes through the toggle group, which does not know
+			// about the level classes, so clear them explicitly as well.
+			this.cache.$body.removeClass( 'pojo-a11y-text-spacing-1 pojo-a11y-text-spacing-2 pojo-a11y-text-spacing-3' );
+			this.getButtonByAction( 'text-spacing' ).removeClass( 'active' );
+			this.variables.textSpacingLevel = null;
 
 			localStorage.removeItem( this.settings.storageKey );
 		},
@@ -249,7 +383,8 @@
 				actions: this.activeActions,
 				variables: {
 					currentFontSize: this.variables.currentFontSize,
-					expires: this.variables.expires
+					expires: this.variables.expires,
+					textSpacingLevel: this.variables.textSpacingLevel
 				}
 			};
 
@@ -283,9 +418,29 @@
 			$.extend( this.variables, localData.variables );
 
 			for ( var action in actions ) {
-				if ( actions.hasOwnProperty( action ) && actions[ action ] ) {
-					this.activateButton( action, false );
+				if ( ! actions.hasOwnProperty( action ) || ! actions[ action ] ) {
+					continue;
 				}
+
+				if ( 'text-spacing' === action ) {
+					// The toggle group only knows the unlevelled
+					// pojo-a11y-text-spacing class; re-apply the saved level
+					// so restore matches a fresh activation.
+					var level = this.variables.textSpacingLevel;
+
+					this.activeActions[ action ] = !! level;
+
+					this.cache.$body.removeClass( 'pojo-a11y-text-spacing-1 pojo-a11y-text-spacing-2 pojo-a11y-text-spacing-3' );
+					if ( level ) {
+						this.cache.$body.addClass( 'pojo-a11y-text-spacing-' + level );
+						this.getButtonByAction( action ).addClass( 'active' );
+					} else {
+						this.getButtonByAction( action ).removeClass( 'active' );
+					}
+					continue;
+				}
+
+				this.activateButton( action, false );
 			}
 		},
 
@@ -301,6 +456,121 @@
 			if ( '1' === PojoA11yOptions.add_role_links ) {
 				$( 'a' ).attr( 'role', 'link' );
 			}
+		},
+
+		// Half-height of the clear reading window (the "spotlight" band) in
+		// pixels. The dimmers stop this far above and below the guide line so
+		// a window of undimmed content stays visible around the pointer.
+		readingGuideWindowHalf: 75,
+
+		// Mode-dependent reading guide overlay state. The admin can choose to
+		// show only the yellow line ('guide'), only the dimmed areas ('mask')
+		// or both; see handleReadingGuide().
+		readingGuideElements: { top: null, bottom: null, line: null },
+
+		// While the reading guide is active its overlay bands use
+		// pointer-events: none, so a "click outside" is really the user
+		// interacting with page content. Closing the toolbar on those clicks
+		// (and yanking focus back to it) would make the page feel dead while
+		// the guide is on, so both behaviours are suppressed and the guide
+		// can only be dismissed from its own button or via Reset.
+		isReadingGuideActive: function() {
+			return this.cache.$body.hasClass( 'pojo-a11y-reading-guide-active' );
+		},
+
+		// Lay out the dimmer bands around a guide line at viewport Y position
+		// `y` inside an overlay whose measured height is `containerHeight`.
+		// The bands dim everything OUTSIDE the clear reading window
+		// [y - half, y + half]; they must never tile the whole overlay, which
+		// was the original "whole page dimmed, no window" defect: setting the
+		// top band to `y` and the bottom to `H - y - 2` leaves only a 2px slit.
+		sizeReadingGuideBands: function( y, containerHeight ) {
+			var half = this.readingGuideWindowHalf;
+			var windowTop = Math.round( y - half );
+			var windowBottom = Math.round( y + half + 2 ); // +2 clears the line
+
+			if ( this.readingGuideElements.top ) {
+				this.readingGuideElements.top.css( 'height', Math.max( 0, windowTop ) + 'px' );
+			}
+			if ( this.readingGuideElements.bottom ) {
+				this.readingGuideElements.bottom.css(
+					'height',
+					Math.max( 0, containerHeight - windowBottom ) + 'px'
+				);
+			}
+		},
+
+		bindReadingGuideTracking: function() {
+			var self = this;
+
+			function updatePosition( y, target ) {
+				// Don't update when the pointer is over the toolbar.
+				if ( target && $( target ).closest( '#pojo-a11y-toolbar' ).length ) {
+					return;
+				}
+
+				// Measure the overlay's real box instead of assuming it matches the
+				// window, then keep the line inside it so the reading window can
+				// never be pushed off-screen (which previously pinned the guide to
+				// the bottom edge when scroll values exceeded the viewport).
+				var containerHeight = $( window ).height();
+				if ( self.readingGuideElements.top && self.readingGuideElements.top[ 0 ] && self.readingGuideElements.top[ 0 ].parentElement ) {
+					var rect = self.readingGuideElements.top[ 0 ].parentElement.getBoundingClientRect();
+					if ( rect.height > 0 ) {
+						containerHeight = rect.height;
+					}
+				}
+
+				var maxTop = Math.max( 1, containerHeight - 3 );
+				var clampedY = Math.min( Math.max( y, 1 ), maxTop );
+
+				if ( self.readingGuideElements.line ) {
+					self.readingGuideElements.line.css( 'top', clampedY + 'px' );
+				}
+				self.sizeReadingGuideBands( clampedY, containerHeight );
+			}
+
+			function onMouseMove( event ) {
+				updatePosition( event.clientY, event.target );
+			}
+
+			function onTouchMove( event ) {
+				var touches = event.originalEvent && event.originalEvent.changedTouches;
+				var touch = touches && touches[ 0 ];
+
+				if ( ! touch ) {
+					return;
+				}
+
+				updatePosition( touch.clientY, event.target );
+			}
+
+			// mousemove is a pointer-derived event: it only fires while the
+			// physical mouse moves. A touch screen / trackpad generates no
+			// mouse movement without finger/mouse motion, so the guide line
+			// would freeze at its initial position (and in mask modes the
+			// dimmers would never reveal a reading window) until the user
+			// happened to move a mouse. touchmove below already covers touch
+			// devices; this also covers scroll-wheel page movement, which on
+			// desktop is the most common way to advance through text while
+			// the guide stays put vertically.
+			function onScroll() {
+				// The overlay is fixed to the viewport, so its coordinates are
+				// viewport-relative. Re-centering must therefore stay in viewport
+				// space: using `scrollTop + height/2` (a document coordinate) grew
+				// without bound while scrolling and pinned the guide to the bottom.
+				updatePosition( $( window ).height() / 2, null );
+			}
+
+			$( document ).on( 'mousemove.pojoA11yReadingGuide', onMouseMove );
+			$( document ).on( 'touchmove.pojoA11yReadingGuide', onTouchMove );
+			$( window ).on( 'scroll.pojoA11yReadingGuide', onScroll );
+		},
+
+		unbindReadingGuideTracking: function() {
+			$( document ).off( 'mousemove.pojoA11yReadingGuide' );
+			$( document ).off( 'touchmove.pojoA11yReadingGuide' );
+			$( window ).off( 'scroll.pojoA11yReadingGuide' );
 		},
 
 		bindOutsideClick: function() {
@@ -524,8 +794,19 @@
 				self.cache.$toolbar.removeClass('pojo-a11y-toolbar-open');
 				self.cache.$taptarget.removeClass('pojo-a11y-tap-target-active');
 				self.cache.$toolbarLinks.attr('tabindex', '-1');
-				// Return focus to the button that opened it
-				if ( self.cache.lastFocusedElement ) {
+
+				// Scrolling or clicking elsewhere dismisses the toolbar; the
+				// keyboard TAB flow must be able to reopen it, so clear the
+				// focus marker that binds the keyup-to-open handler.
+				if ( self.cache.$btnToolbarToggle.is( ':focus' ) ) {
+					self.cache.$btnToolbarToggle.trigger( 'blur' );
+				}
+				// Return focus to the button that opened it. While the reading
+				// guide is active the user is (or may be) interacting with
+				// page content under the pointer-events: none overlay, so
+				// yanking focus back into the toolbar would steal it from
+				// keyboard activation of page links; skip the restore then.
+				if ( self.cache.lastFocusedElement && ! self.isReadingGuideActive() ) {
 					self.cache.lastFocusedElement.focus();
 				}
 			}

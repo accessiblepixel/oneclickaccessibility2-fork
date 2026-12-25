@@ -392,4 +392,34 @@ class Pojo_A11y_Test_Settings extends WP_UnitTestCase {
 
 		$this->assertStringContainsString( 'class="pojo-a11y-toolbar-button pojo-settings-child-row"', $html );
 	}
+
+	/**
+	 * sanitize_reading_guide_mode() should accept valid mode values unchanged.
+	 */
+	public function test_sanitize_reading_guide_mode_accepts_valid_values() {
+		$valid = [ 'guide', 'mask', 'both' ];
+
+		foreach ( $valid as $value ) {
+			$this->assertSame( $value, $this->settings->sanitize_reading_guide_mode( $value ) );
+		}
+	}
+
+	/**
+	 * Invalid non-empty values should fall back to 'guide'.
+	 */
+	public function test_sanitize_reading_guide_mode_falls_back_to_guide_for_invalid_values() {
+		$this->assertSame( 'guide', $this->settings->sanitize_reading_guide_mode( 'invalid' ) );
+		$this->assertSame( 'guide', $this->settings->sanitize_reading_guide_mode( 'GUIDE' ) );
+		$this->assertSame( 'guide', $this->settings->sanitize_reading_guide_mode( 'overlay' ) );
+		$this->assertSame( 'guide', $this->settings->sanitize_reading_guide_mode( 123 ) );
+	}
+
+	/**
+	 * Empty values should fall back to 'guide'.
+	 */
+	public function test_sanitize_reading_guide_mode_falls_back_to_guide_for_empty_values() {
+		$this->assertSame( 'guide', $this->settings->sanitize_reading_guide_mode( '' ) );
+		$this->assertSame( 'guide', $this->settings->sanitize_reading_guide_mode( null ) );
+		$this->assertSame( 'guide', $this->settings->sanitize_reading_guide_mode( [] ) );
+	}
 }

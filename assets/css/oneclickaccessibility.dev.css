@@ -216,6 +216,11 @@ html.pojo-a11y-high-contrast,
 html.pojo-a11y-high-contrast *:not(
     #pojo-a11y-toolbar,
     #pojo-a11y-toolbar-tap-target,
+    /* Reading guide: keep the overlay dimmers/line visible instead of
+       painting them solid black over the page. div.-scoped on purpose:
+       <body> also carries the pojo-a11y-reading-guide class while the
+       guide is active and MUST stay inside the contrast repaint. */
+    div.pojo-a11y-reading-guide, div.pojo-a11y-reading-guide *,
     .waveform-player, .waveform-player *) {
     /* FIXME: not(img) was here but isn't working */
     box-shadow: none !important;
@@ -395,6 +400,11 @@ html.pojo-a11y-negative-contrast,
 html.pojo-a11y-negative-contrast *:not(
     #pojo-a11y-toolbar,
     #pojo-a11y-toolbar-tap-target,
+    /* Reading guide: keep the overlay dimmers/line visible instead of
+       painting them solid black over the page. div.-scoped on purpose:
+       <body> also carries the pojo-a11y-reading-guide class while the
+       guide is active and MUST stay inside the contrast repaint. */
+    div.pojo-a11y-reading-guide, div.pojo-a11y-reading-guide *,
     .waveform-player, .waveform-player *) {
     box-shadow: none !important;
     appearance: none !important;
@@ -492,6 +502,11 @@ html.pojo-a11y-light-background *:not(
     #pojo-a11y-toolbar,
     #pojo-a11y-toolbar *,
     #pojo-a11y-toolbar-tap-target,
+    /* Reading guide: keep the overlay dimmers/line visible instead of
+       painting them white over the page. div.-scoped on purpose:
+       <body> also carries the pojo-a11y-reading-guide class while the
+       guide is active and MUST stay inside the contrast repaint. */
+    div.pojo-a11y-reading-guide, div.pojo-a11y-reading-guide *,
     .waveform-player, .waveform-player *) {
     background: #fff !important;
     color: #000 !important;
@@ -823,4 +838,100 @@ body.pojo-a11y-opendyslexic .fa {
     border: 0;
 }
 
+/* --------------- */
+/* Pause Animations */
+/* --------------- */
 
+.pojo-a11y-pause-animations * {
+    animation-play-state: paused !important;
+    transition: none !important;
+}
+
+/* Respect OS preference automatically */
+@media (prefers-reduced-motion: reduce) {
+    body.pojo-a11y-auto-reduce-motion * {
+        animation-play-state: paused !important;
+        transition: none !important;
+    }
+}
+
+/* --------------- */
+/* Text Spacing    */
+/* --------------- */
+
+body.pojo-a11y-text-spacing-1 *:not(#pojo-a11y-toolbar, #pojo-a11y-toolbar *) {
+    letter-spacing: 0.1em !important;
+    word-spacing: 0.16em !important;
+    line-height: 1.5 !important;
+}
+
+body.pojo-a11y-text-spacing-2 *:not(#pojo-a11y-toolbar, #pojo-a11y-toolbar *) {
+    letter-spacing: 0.12em !important;
+    word-spacing: 0.18em !important;
+    line-height: 1.6 !important;
+}
+
+body.pojo-a11y-text-spacing-3 *:not(#pojo-a11y-toolbar, #pojo-a11y-toolbar *) {
+    letter-spacing: 0.15em !important;
+    word-spacing: 0.2em !important;
+    line-height: 1.7 !important;
+}
+
+/* --------------- */
+/* Reading Guide   */
+/* --------------- */
+
+/* Scoped with div. because actions.toggle() also puts pojo-a11y-reading-guide
+   on <body>; unscoped rules would turn body into a fixed overflow:hidden
+   viewport box. */
+div.pojo-a11y-reading-guide {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    /* 100% instead of 100vw: viewport units resolve against the ICB and can
+       exceed the containing block when a scrollbar or zoom is present. */
+    width: 100% !important;
+    height: 100vh !important;
+    pointer-events: none !important;
+    z-index: 9997;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+div.pojo-a11y-reading-guide * {
+    pointer-events: none !important;
+}
+
+.pojo-a11y-reading-guide-line {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 100%;
+    height: 2px;
+    background: #ffeb3b;
+    box-shadow: 0 0 10px #ffeb3b;
+    z-index: 2;
+}
+
+/* Dimmed area above the reading line */
+.pojo-a11y-reading-guide-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 0;
+    background: rgba(0, 0, 0, 0.5);
+    pointer-events: none !important;
+}
+
+/* Dimmed area below the reading line */
+.pojo-a11y-reading-guide-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0;
+    background: rgba(0, 0, 0, 0.5);
+    pointer-events: none !important;
+}

@@ -75,6 +75,80 @@ describe('Minified CSS artifact', () => {
 		});
 	});
 
+	describe('New feature classes survive minification', () => {
+		// 2.3.x feature set: text spacing and the reading guide. The JS toggles
+		// these classes on <body>/<html>; the styling is all CSS-side, so the
+		// shipped min.css must contain matching rules.
+		const featureClasses = [
+			'pojo-a11y-text-spacing-1',
+			'pojo-a11y-text-spacing-2',
+			'pojo-a11y-text-spacing-3',
+			'pojo-a11y-reading-guide',
+		];
+
+		it.each(featureClasses)('%s has rules in the minified CSS', (featureClass) => {
+			// Look for the class name anywhere in a selector (before a { or ,)
+			const pattern = new RegExp(`\\.${featureClass}[\\s,{:]`);
+			expect(
+				pattern.test(minCssText),
+				`no rules found for .${featureClass} in minified CSS`
+			).toBe(true);
+		});
+
+		it('text-spacing modes declare letter-spacing and word-spacing', () => {
+			for (const n of [1, 2, 3]) {
+				// The rule targets `*:not(#pojo-a11y-toolbar, ...)` so the
+				// toolbar itself keeps the default spacing; match any selector
+				// that starts with the body class.
+				const match = minCssText.match(
+					new RegExp(`body\\.pojo-a11y-text-spacing-${n}[^{]*\\{([^}]*)\\}`)
+				);
+				expect(
+					match,
+					`no body.pojo-a11y-text-spacing-${n} rule found in minified CSS`
+				).toBeTruthy();
+				expect(match[1], `text-spacing-${n} is missing letter-spacing`).toMatch(/letter-spacing:/);
+				expect(match[1], `text-spacing-${n} is missing word-spacing`).toMatch(/word-spacing:/);
+			}
+		});
+
+		it('reading guide overlay pieces are present', () => {
+			expect(minCssText).toMatch(/\.pojo-a11y-reading-guide-line\s*\{/);
+			expect(minCssText).toMatch(/\.pojo-a11y-reading-guide-top\s*\{/);
+			expect(minCssText).toMatch(/\.pojo-a11y-reading-guide-bottom\s*\{/);
+		});
+
+		it('text-spacing toolbar exclusion keeps a concrete line-height (regression: inherit collapse)', () => {
+			// History: LightningCSS once optimised `line-height: inherit` away in
+			// this stylesheet. The text-spacing toolbar exclusion must therefore
+			// ship with a line-height declaration that is neither missing nor
+			// `inherit` — it uses an explicit value (currently 1.4).
+			const rules = minCssText.match(/[^{}]*\{[^}]*letter-spacing[^}]*\}/g) || [];
+
+			const exclusion = rules.find((rule) => {
+				const selector = rule.slice(0, rule.indexOf('{'));
+				return (
+					selector.includes('pojo-a11y-text-spacing') &&
+					selector.includes('#pojo-a11y-toolbar')
+				);
+			});
+			expect(
+				exclusion,
+				'text-spacing toolbar exclusion rule missing from minified CSS'
+			).toBeTruthy();
+
+			const body = exclusion.slice(exclusion.indexOf('{') + 1, -1);
+			expect(
+				body,
+				'text-spacing toolbar exclusion has no line-height declaration'
+			).toMatch(/line-height:/);
+			expect(
+				body,
+				'text-spacing toolbar exclusion line-height collapsed to inherit'
+			).not.toMatch(/line-height:\s*inherit\b/);
+		});
+	});
+
 	describe('Artifact is not stale', () => {
 		it('committed min.css matches a fresh build of the dev source', () => {
 			// Rebuild from the dev source exactly as build.js does (minus the

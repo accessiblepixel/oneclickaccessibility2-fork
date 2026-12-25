@@ -120,6 +120,38 @@ class Pojo_A11y_Test_Frontend extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The localized PojoA11yOptions payload must carry the reading guide mode
+	 * so the frontend can decide which overlay elements to create.
+	 */
+	public function test_localize_payload_includes_reading_guide_mode() {
+		$payload = function () {
+			wp_scripts()->remove( 'pojo-a11y' );
+			$this->frontend->enqueue_scripts();
+
+			$data = wp_scripts()->get_data( 'pojo-a11y', 'data' );
+			$this->assertIsString( $data, 'Localize data should be registered for pojo-a11y' );
+			$this->assertStringContainsString( 'reading_guide_mode', $data );
+
+			// The data is a JS assignment wrapping a JSON object; extract it.
+			$start = strpos( $data, '{' );
+			$end   = strrpos( $data, '}' );
+			$this->assertNotFalse( $start, 'Localize data should contain an object literal' );
+
+			return json_decode( substr( $data, $start, $end - $start + 1 ), true );
+		};
+
+		// Saved option value wins.
+		update_option( 'pojo_a11y_reading_guide_mode', 'mask' );
+		$data = $payload();
+		$this->assertSame( 'mask', $data['reading_guide_mode'] );
+
+		// When the option was never saved, the settings-class default ('guide') applies.
+		delete_option( 'pojo_a11y_reading_guide_mode' );
+		$data = $payload();
+		$this->assertSame( 'guide', $data['reading_guide_mode'] );
+	}
+
+	/**
 	 * The toolbar HTML should contain the expected elements when active.
 	 */
 	public function test_print_toolbar_renders_toolbar() {

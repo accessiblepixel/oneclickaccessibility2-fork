@@ -62,6 +62,10 @@ final class Pojo_A11y_Frontend {
 				'enable_save'        => ( 'enable' === get_option( 'pojo_a11y_save' ) ),
 				'save_expiration'    => get_option( 'pojo_a11y_save_expiration' ),
 				'maximum_zoom_level' => get_option( 'pojo_a11y_maximum_zoom_level' ),
+				// Reading guide mode: 'guide' (line only), 'mask' (dimmed
+				// areas only) or 'both'. The settings class default ('guide')
+				// is used when the option has never been saved.
+				'reading_guide_mode' => Pojo_Accessibility::$instance->settings->get_default_title_text( 'pojo_a11y_reading_guide_mode' ),
 			]
 		);
 	}
@@ -242,6 +246,30 @@ final class Pojo_A11y_Frontend {
 							</li>
 						<?php endif; ?>
 
+						<?php if ( $this->is_toolbar_button_active( 'pause_animations' ) ) : ?>
+							<li class="pojo-a11y-toolbar-item">
+								<a href="#" class="pojo-a11y-toolbar-link pojo-a11y-btn-pause-animations" data-action="pause-animations" data-action-group="toggle" tabindex="-1" role="button">
+									<?php echo $this->get_toolbar_button_title( 'pause_animations' ); ?>
+								</a>
+							</li>
+						<?php endif; ?>
+
+						<?php if ( $this->is_toolbar_button_active( 'text_spacing' ) ) : ?>
+							<li class="pojo-a11y-toolbar-item">
+								<a href="#" class="pojo-a11y-toolbar-link pojo-a11y-btn-text-spacing" data-action="text-spacing" data-action-group="toggle" tabindex="-1" role="button">
+									<?php echo $this->get_toolbar_button_title( 'text_spacing' ); ?>
+								</a>
+							</li>
+						<?php endif; ?>
+
+						<?php if ( $this->is_toolbar_button_active( 'reading_guide' ) ) : ?>
+							<li class="pojo-a11y-toolbar-item">
+								<a href="#" class="pojo-a11y-toolbar-link pojo-a11y-btn-reading-guide" data-action="reading-guide" data-action-group="toggle" tabindex="-1" role="button">
+									<?php echo $this->get_toolbar_button_title( 'reading_guide' ); ?>
+								</a>
+							</li>
+						<?php endif; ?>
+
 						<?php if ( $this->is_toolbar_button_active( 'readable_font' ) ) : ?>
 							<li class="pojo-a11y-toolbar-item">
 								<a href="#" class="pojo-a11y-toolbar-link pojo-a11y-btn-readable-font" data-action="readable-font" data-action-group="font" tabindex="-1" role="button">
@@ -311,6 +339,9 @@ final class Pojo_A11y_Frontend {
 			'sitemap'           => '<path fill="currentColor" d="M448 312v80c0 13.25-10.75 24-24 24h-80c-13.25 0-24-10.75-24-24v-80c0-13.25 10.75-24 24-24h24v-48h-128v48h24c13.25 0 24 10.75 24 24v80c0 13.25-10.75 24-24 24h-80c-13.25 0-24-10.75-24-24v-80c0-13.25 10.75-24 24-24h24v-48h-128v48h24c13.25 0 24 10.75 24 24v80c0 13.25-10.75 24-24 24h-80c-13.25 0-24-10.75-24-24v-80c0-13.25 10.75-24 24-24h24v-48c0-17.5 14.5-32 32-32h128v-48h-24c-13.25 0-24-10.75-24-24v-80c0-13.25 10.75-24 24-24h80c13.25 0 24 10.75 24 24v80c0 13.25-10.75 24-24 24h-24v48h128c17.5 0 32 14.5 32 32v48h24c13.25 0 24 10.75 24 24z"></path>',
 			'help'              => '<path fill="currentColor" d="M224 344v-48c0-4.5-3.5-8-8-8h-48c-4.5 0-8 3.5-8 8v48c0 4.5 3.5 8 8 8h48c4.5 0 8-3.5 8-8zM288 176c0-45.75-48-80-91-80-40.75 0-71.25 17.5-92.75 53.25-2.25 3.5-1.25 8 2 10.5l33 25c1.25 1 3 1.5 4.75 1.5 2.25 0 4.75-1 6.25-3 11.75-15 16.75-19.5 21.5-23 4.25-3 12.5-6 21.5-6 16 0 30.75 10.25 30.75 21.25 0 13-6.75 19.5-22 26.5-17.75 8-42 28.75-42 53v9c0 4.5 3.5 8 8 8h48c4.5 0 8-3.5 8-8v0c0-5.75 7.25-18 19-24.75 19-10.75 45-25.25 45-63.25zM384 224c0 106-86 192-192 192s-192-86-192-192 86-192 192-192 192 86 192 192z"></path>',
 			'feedback'          => '<path fill="currentColor" d="M448 224c0 88.5-100.25 160-224 160-12.25 0-24.5-0.75-36.25-2-32.75 29-71.75 49.5-115 60.5-9 2.5-18.75 4.25-28.5 5.5-5.5 0.5-10.75-3.5-12-9.5v-0.25c-1.25-6.25 3-10 6.75-14.5 15.75-17.75 33.75-32.75 45.5-74.5-51.5-29.25-84.5-74.5-84.5-125.25 0-88.25 100.25-160 224-160s224 71.5 224 160z"></path>',
+			'pause_animations'  => '<path fill="currentColor" d="M144 80c-8.8 0-16 7.2-16 16v256c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V96c0-8.8-7.2-16-16-16h-32zm128 0c-8.8 0-16 7.2-16 16v256c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V96c0-8.8-7.2-16-16-16h-32zM96 16C96 7.2 103.2 0 112 0h224c8.8 0 16 7.2 16 16s-7.2 16-16 16H112c-8.8 0-16-7.2-16-16zM64 96c0-26.5 21.5-48 48-48h32c26.5 0 48 21.5 48 48v256c0 26.5-21.5 48-48 48h-32c-26.5 0-48-21.5-48-48V96zm192 0c0-26.5 21.5-48 48-48h32c26.5 0 48 21.5 48 48v256c0 26.5-21.5 48-48 48h-32c-26.5 0-48-21.5-48-48V96z"></path>',
+			'text_spacing'      => '<path fill="currentColor" d="M128 64c0-17.7 14.3-32 32-32h128c17.7 0 32 14.3 32 32s-14.3 32-32 32h-32v288h32c17.7 0 32 14.3 32 32s-14.3 32-32 32H160c-17.7 0-32-14.3-32-32s14.3-32 32-32h32V96h-32c-17.7 0-32-14.3-32-32zM64 160c0-17.7 14.3-32 32-32h16c17.7 0 32 14.3 32 32s-14.3 32-32 32H96c-17.7 0-32-14.3-32-32zm272 0c0-17.7 14.3-32 32-32h16c17.7 0 32 14.3 32 32s-14.3 32-32 32h-16c-17.7 0-32-14.3-32-32zM64 288c0-17.7 14.3-32 32-32h16c17.7 0 32 14.3 32 32s-14.3 32-32 32H96c-17.7 0-32-14.3-32-32zm272 0c0-17.7 14.3-32 32-32h16c17.7 0 32 14.3 32 32s-14.3 32-32 32h-16c-17.7 0-32-14.3-32-32z"></path>',
+			'reading_guide'     => '<path fill="currentColor" d="M128 32c-35.3 0-64 28.7-64 64V352c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64H128zm0 64H384V352H128V96zm48 48c-8.8 0-16 7.2-16 16s7.2 16 16 16H336c8.8 0 16-7.2 16-16s-7.2-16-16-16H176zm0 96c-8.8 0-16 7.2-16 16s7.2 16 16 16H336c8.8 0 16-7.2 16-16s-7.2-16-16-16H176zm-16 80c0-8.8 7.2-16 16-16H336c8.8 0 16 7.2 16 16s-7.2 16-16 16H176c-8.8 0-16-7.2-16-16z"></path>',
 		];
 
 		if ( isset( $icons[ $icon ] ) ) {

@@ -270,6 +270,86 @@ class Pojo_A11y_Settings {
 		];
 
 		$fields[] = [
+			'id'                => 'pojo_a11y_toolbar_button_pause_animations',
+			'title'             => __( 'Pause Animations', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'class'             => $toolbar_options_classes,
+			'options'           => [
+				'enable'  => __( 'Enable', 'pojo-accessibility' ),
+				'disable' => __( 'Disable', 'pojo-accessibility' ),
+			],
+			'std'               => 'enable',
+			'sanitize_callback' => [ $this, 'sanitize_enabled_disabled' ],
+		];
+
+		$fields[] = [
+			'id'                => 'pojo_a11y_toolbar_button_pause_animations_title',
+			'title'             => __( 'Pause Animations Title', 'pojo-accessibility' ),
+			'type'              => self::FIELD_TEXT,
+			'class'             => $toolbar_options_classes . ' pojo-settings-child-row',
+			'std'               => __( 'Pause Animations', 'pojo-accessibility' ),
+			'sanitize_callback' => 'sanitize_text_field',
+		];
+
+		$fields[] = [
+			'id'                => 'pojo_a11y_toolbar_button_text_spacing',
+			'title'             => __( 'Text Spacing', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'class'             => $toolbar_options_classes,
+			'options'           => [
+				'enable'  => __( 'Enable', 'pojo-accessibility' ),
+				'disable' => __( 'Disable', 'pojo-accessibility' ),
+			],
+			'std'               => 'enable',
+			'sanitize_callback' => [ $this, 'sanitize_enabled_disabled' ],
+		];
+
+		$fields[] = [
+			'id'                => 'pojo_a11y_toolbar_button_text_spacing_title',
+			'title'             => __( 'Text Spacing Title', 'pojo-accessibility' ),
+			'type'              => self::FIELD_TEXT,
+			'class'             => $toolbar_options_classes . ' pojo-settings-child-row',
+			'std'               => __( 'Text Spacing', 'pojo-accessibility' ),
+			'sanitize_callback' => 'sanitize_text_field',
+		];
+
+		$fields[] = [
+			'id'                => 'pojo_a11y_toolbar_button_reading_guide',
+			'title'             => __( 'Reading Guide', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'class'             => $toolbar_options_classes,
+			'options'           => [
+				'enable'  => __( 'Enable', 'pojo-accessibility' ),
+				'disable' => __( 'Disable', 'pojo-accessibility' ),
+			],
+			'std'               => 'enable',
+			'sanitize_callback' => [ $this, 'sanitize_enabled_disabled' ],
+		];
+
+		$fields[] = [
+			'id'                => 'pojo_a11y_toolbar_button_reading_guide_title',
+			'title'             => __( 'Reading Guide Title', 'pojo-accessibility' ),
+			'type'              => self::FIELD_TEXT,
+			'class'             => $toolbar_options_classes . ' pojo-settings-child-row',
+			'std'               => __( 'Reading Guide', 'pojo-accessibility' ),
+			'sanitize_callback' => 'sanitize_text_field',
+		];
+
+		$fields[] = [
+			'id'                => 'pojo_a11y_reading_guide_mode',
+			'title'             => __( 'Reading Guide Mode', 'pojo-accessibility' ),
+			'type'              => self::FIELD_SELECT,
+			'class'             => $toolbar_options_classes . ' pojo-settings-child-row',
+			'options'           => [
+				'guide'  => __( 'Guide Only', 'pojo-accessibility' ),
+				'mask'   => __( 'Mask Only', 'pojo-accessibility' ),
+				'both'   => __( 'Both', 'pojo-accessibility' ),
+			],
+			'std'               => 'guide',
+			'sanitize_callback' => [ $this, 'sanitize_reading_guide_mode' ],
+		];
+
+		$fields[] = [
 			'id'                => 'pojo_a11y_toolbar_button_sitemap_title',
 			'title'             => __( 'Sitemap Title', 'pojo-accessibility' ),
 			'type'              => self::FIELD_TEXT,
@@ -680,6 +760,13 @@ class Pojo_A11y_Settings {
 			$input = [];
 		}
 		return in_array( $input, [ '130' ,'140' ,'150' ,'160' ,'170' ,'180' , '200' ] ) ? $input : '200';
+	}
+
+	public function sanitize_reading_guide_mode( $input ) {
+		if ( empty( $input ) ) {
+			return 'guide';
+		}
+		return in_array( $input, [ 'guide', 'mask', 'both' ] ) ? $input : 'guide';
 	}
 
 	public static function field_checkbox_list( $input ) {
