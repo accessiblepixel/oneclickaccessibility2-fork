@@ -12,10 +12,9 @@ class Pojo_A11y_Customizer {
 
 	public function get_customizer_fields() {
 		$fields                = [];
-		$customizer_options    = get_option( POJO_A11Y_CUSTOMIZER_OPTIONS );
-		$customizer_color_mode = get_option( 'pojo_a11y_color_text_or_picker' );
-		if ( $customizer_color_mode == '' ) {
-			( $customizer_color_mode = 'color' );
+		$customizer_color_mode = get_option( POJO_A11Y_COLOR_MODE_OPTION );
+		if ( empty( $customizer_color_mode ) ) {
+			$customizer_color_mode = 'color';
 		}
 		$fields[] = [
 			'id'          => 'a11y_toolbar_icon',
@@ -177,7 +176,7 @@ class Pojo_A11y_Customizer {
 	public function customize_a11y( $wp_customize ) {
 		$fields = $this->get_customizer_fields();
 
-		$customizer_color_mode = get_option( 'pojo_a11y_color_text_or_picker' );
+		$customizer_color_mode = get_option( POJO_A11Y_COLOR_MODE_OPTION );
 		if ( empty( $customizer_color_mode ) ) {
 			$customizer_color_mode = 'color';
 		}
@@ -298,7 +297,7 @@ class Pojo_A11y_Customizer {
 	 * @return string Sanitized CSS value, or the default when rejected.
 	 */
 	public function sanitize_css_value( $input, $default_value = '' ) {
-		$value = is_scalar( $input ) ? trim( (string) $input ) : '';
+		$value = is_string( $input ) ? trim( $input ) : '';
 
 		// Remove angle-bracket "tags": <script>, </style>, <img onerror=...>,
 		// etc. An unclosed "<" consumes the remainder of the string, so a
@@ -377,7 +376,7 @@ class Pojo_A11y_Customizer {
 				continue;
 			}
 
-			$option = $options[ $field['id'] ];
+			$option = $options[ $field['id'] ] ?? $field['std'];
 
 			if ( 'color' === $field['change_type'] ) {
 				$this->add_css_rule( $field['selector'], 'color', $this->sanitize_css_value( $option, $field['std'] ) );

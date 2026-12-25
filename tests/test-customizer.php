@@ -15,7 +15,7 @@ class Pojo_A11y_Test_Customizer extends WP_UnitTestCase {
 		// only text/select controls. The customizer classes (e.g.
 		// WP_Customize_Color_Control) are not loaded in the WordPress test
 		// suite, so the default "color" mode would trigger a fatal error.
-		update_option( 'pojo_a11y_color_text_or_picker', 'text' );
+		update_option( POJO_A11Y_COLOR_MODE_OPTION, 'text' );
 	}
 
 	/**
@@ -251,6 +251,11 @@ class Pojo_A11y_Test_Customizer extends WP_UnitTestCase {
 		$this->assertSame( '#000000', $this->customizer->sanitize_css_value( '', '#000000' ) );
 		$this->assertSame( '#000000', $this->customizer->sanitize_css_value( null, '#000000' ) );
 		$this->assertSame( '#000000', $this->customizer->sanitize_css_value( [ 'x' ], '#000000' ) );
+		// Non-string scalars are rejected outright (is_string check) rather
+		// than being cast to CSS garbage like "1" or "".
+		$this->assertSame( '#000000', $this->customizer->sanitize_css_value( true, '#000000' ) );
+		$this->assertSame( '#000000', $this->customizer->sanitize_css_value( false, '#000000' ) );
+		$this->assertSame( '#000000', $this->customizer->sanitize_css_value( 123, '#000000' ) );
 	}
 
 	/**
